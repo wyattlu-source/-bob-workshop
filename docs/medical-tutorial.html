@@ -75,6 +75,22 @@
       font-size: 0.95rem;
     }
 
+    .env-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .env-box code {
+      font-family: var(--font-mono);
+      background: rgba(0, 0, 0, 0.06);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
     .extension-badge {
       background: var(--accent2);
       color: #fff;
@@ -418,6 +434,32 @@ assets/js/app.js
               候診名單，資料必須集中存在一個真正的資料庫裡，大家看到的才會是同一份。這一步要讓 Bob
               建立一個簡單的後端 + 資料庫，並把前端的資料存取都改成呼叫後端 API，同時講清楚
               「資料庫沒資料時才用範例資料初始化」這個邊界條件，避免範例資料把使用者存進去的資料覆蓋掉。
+            </div>
+            <div class="env-box">
+              <strong>動手前，先確認電腦有安裝 Node.js：</strong>這一步會請 Bob 產生後端程式碼，
+              需要用 Node.js 來安裝套件、啟動服務，跟前面幾步「開瀏覽器就能跑」不一樣，請先照下面步驟安裝好。
+              <div class="row g-4 mt-1">
+                <div class="col-md-6">
+                  <div class="fw-semibold mb-1">Windows</div>
+                  <ol class="mb-0">
+                    <li>到 <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> 下載
+                      LTS 版安裝檔（.msi），開啟後一路下一步完成安裝。</li>
+                    <li>或者開啟 PowerShell，執行：<br /><code>winget install OpenJS.NodeJS.LTS</code></li>
+                    <li>安裝完成後，<strong>重新開一個</strong> PowerShell 或命令提示字元，執行
+                      <code>node -v</code> 和 <code>npm -v</code>，兩個指令都能顯示版本號就代表安裝成功。</li>
+                  </ol>
+                </div>
+                <div class="col-md-6">
+                  <div class="fw-semibold mb-1">macOS</div>
+                  <ol class="mb-0">
+                    <li>已安裝 Homebrew 的話，開啟終端機執行：<br /><code>brew install node</code></li>
+                    <li>沒有 Homebrew 也可以到 <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>
+                      下載 macOS 安裝檔（.pkg），開啟後依畫面指示安裝。</li>
+                    <li>安裝完成後，<strong>重新開一個</strong>終端機，執行 <code>node -v</code> 和
+                      <code>npm -v</code>，兩個指令都能顯示版本號就代表安裝成功。</li>
+                  </ol>
+                </div>
+              </div>
             </div>
             <div class="prompt-box" id="prompt-7">目前重新整理頁面後，候診名單會回到最初的範例資料，而且資料只存在
 單一瀏覽器裡，換一台電腦就看不到，這不符合實際使用情境。請幫我加上
