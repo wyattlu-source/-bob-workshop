@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--output-dir", "./screenshots",
+        "--user-data-dir", "./browser-profile",
+        "--headless"
+      ],
+      "alwaysAllow": [
+        "browser_navigate",
+        "browser_snapshot",
+        "browser_take_screenshot",
+        "browser_click",
+        "browser_type",
+        "browser_scroll",
+        "browser_wait",
+        "browser_evaluate",
+        "browser_close"
+      ]
+    }
+  }
+}

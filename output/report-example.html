@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣每日資訊報告 — 由 Bob × Playwright MCP 自動生成</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --surface: #ffffff; --surface2: #f0f4ff;
+    --border: #dde3f0; --text: #1a1f36; --text2: #374151; --muted: #6b7694;
+    --accent: #4f46e5; --accent-light: #ede9fe;
+    --green: #059669; --green-light: #d1fae5;
+    --orange: #d97706; --orange-light: #fef3c7;
+    --red: #dc2626; --red-light: #fee2e2;
+    --blue: #2563eb; --blue-light: #dbeafe;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-size: 14px; line-height: 1.65;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Header */
+  .report-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%);
+    border-radius: 20px; padding: 40px 44px; margin-bottom: 28px; color: white;
+    box-shadow: 0 10px 32px rgba(79,70,229,0.2); position: relative; overflow: hidden;
+  }
+  .report-header::before {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:280px; height:280px; border-radius:50%; background:rgba(255,255,255,0.05);
+  }
+  .report-header::after {
+    content:''; position:absolute; bottom:-40px; left:35%;
+    width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.03);
+  }
+  .report-header-inner { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; }
+  .header-left {}
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .report-header h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .report-header .meta { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.6; }
+  .report-header .meta strong { color: white; }
+  .header-right { text-align: right; }
+  .header-right .big-num { font-size: 36px; font-weight: 800; color: #a5f3fc; line-height: 1; }
+  .header-right .big-label { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+
+  /* Summary */
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+  .summary-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 16px; text-align: center;
+    box-shadow: var(--shadow-sm); transition: all 0.2s;
+  }
+  .summary-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .summary-card .s-num { font-size: 30px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .summary-card .s-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .summary-card .s-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* Section */
+  .section { margin-bottom: 32px; }
+  .section-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 17px; font-weight: 700; margin-bottom: 14px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--border);
+  }
+  .section-title .icon { font-size: 20px; }
+  .section-meta { font-size: 12px; color: var(--muted); margin-left: auto; background: var(--surface2); padding: 3px 10px; border-radius: 20px; }
+
+  /* Table */
+  .table-wrap { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--surface2); padding: 10px 14px;
+    text-align: left; font-size: 10px; font-weight: 700;
+    color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); cursor: pointer; white-space: nowrap;
+  }
+  thead th:hover { background: var(--accent-light); color: var(--accent); }
+  thead th.asc::after { content: ' ↑'; color: var(--accent); }
+  thead th.desc::after { content: ' ↓'; color: var(--accent); }
+  tbody td { padding: 10px 14px; border-bottom: 1px solid rgba(221,227,240,0.5); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafbff; }
+
+  /* Category tags */
+  .cat { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .cat-pol { background: var(--blue-light); color: var(--blue); }
+  .cat-soc { background: var(--orange-light); color: var(--orange); }
+  .cat-fin { background: var(--green-light); color: var(--green); }
+  .cat-life { background: #fce7f3; color: #9d174d; }
+  .cat-int { background: #f3e8ff; color: #6d28d9; }
+  .cat-sport { background: #fff7ed; color: #c2410c; }
+
+  /* PTT specific */
+  .ptt-vote { font-weight: 700; min-width: 36px; display:inline-block; text-align:center; padding: 2px 7px; border-radius: 4px; font-size: 12px; }
+  .ptt-hot { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+  .ptt-mid { background: var(--green-light); color: var(--green); }
+  .ptt-low { background: var(--surface2); color: var(--muted); }
+  .ptt-neg { background: var(--red-light); color: var(--red); }
+
+  /* PTT tag */
+  .ptt-tag { display:inline-block; padding:2px 7px; border-radius:4px; font-size:10px; font-weight:700; background:var(--surface2); color:var(--muted); margin-right:4px; }
+  .ptt-tag-news { background:#dbeafe; color:#1e40af; }
+  .ptt-tag-disc { background:#fef3c7; color:#92400e; }
+  .ptt-tag-ask { background:#d1fae5; color:#065f46; }
+  .ptt-tag-info { background:#f3e8ff; color:#5b21b6; }
+
+  /* Title link */
+  .news-title a { color: var(--text2); text-decoration: none; font-weight: 500; }
+  .news-title a:hover { color: var(--accent); text-decoration: underline; }
+  .news-excerpt { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .time-badge { font-family: monospace; font-size: 12px; color: var(--muted); background: var(--surface2); padding: 2px 7px; border-radius: 4px; }
+
+  /* Footer */
+  .report-footer {
+    text-align: center; padding: 24px 16px 32px;
+    color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); margin-top: 8px;
+  }
+  .report-footer strong { color: var(--accent); }
+
+  @media(max-width:768px){
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .report-header { padding: 28px 24px; }
+    .report-header h1 { font-size: 20px; }
+    .header-right { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Report Header -->
+  <div class="report-header">
+    <div class="report-header-inner">
+      <div class="header-left">
+        <div class="header-badge">🤖 Bob × Playwright MCP 自動生成</div>
+        <h1>台灣每日資訊報告</h1>
+        <p class="meta">
+          日期：<strong>2026 年 12 月 16 日（二）</strong><br>
+          來源：<strong>自由時報即時新聞</strong> × <strong>PTT Tech_Job 看板</strong><br>
+          生成時間：<strong>14:15 UTC+8</strong> &nbsp;|&nbsp; 擷取耗時：<strong>51 秒</strong>
+        </p>
+      </div>
+      <div class="header-right">
+        <div class="big-num">51s</div>
+        <div class="big-label">兩個網站<br>一個 Prompt</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="s-num" style="color:var(--blue)">20</div>
+      <div class="s-label">即時新聞</div>
+      <div class="s-sub">自由時報</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-num" style="color:var(--orange)">政治</div>
+      <div class="s-label">最多分類</div>
+      <div class="s-sub">7 則</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-num" style="color:var(--green)">22</div>
+      <div class="s-label">PTT 文章</div>
+      <div class="s-sub">Tech_Job</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-num" style="color:var(--accent)">45</div>
+      <div class="s-label">最高推文</div>
+      <div class="s-sub">美光桃園員工事件</div>
+    </div>
+  </div>
+
+  <!-- 自由時報新聞 -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">📰</span> 自由時報即時新聞
+      <span class="section-meta">擷取時間 14:11 · 20 則</span>
+    </div>
+    <div class="table-wrap">
+      <table id="news-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable('news-table',0)">#</th>
+            <th onclick="sortTable('news-table',1)">標題</th>
+            <th onclick="sortTable('news-table',2)">分類</th>
+            <th onclick="sortTable('news-table',3)">時間</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td class="news-title"><a href="https://ent.ltn.com.tw/news/breakingnews/5674471" target="_blank">沈玉琳復工9個月手握4節目！再接民視單元年終祭大紅包</a><div class="news-excerpt">沈玉琳挺過血癌今年3月正式復工，今日到民視與白家綺、嚴立婷、梁赫群、黃豪平共同主持《2027 民視第一發發發》...</div></td><td><span class="cat cat-life">娛樂</span></td><td><span class="time-badge">14:11</span></td></tr>
+          <tr><td>2</td><td class="news-title"><a href="https://news.ltn.com.tw/news/life/breakingnews/5674470" target="_blank">台電台中供電區營運處前進惠明盲校 致贈19學子獎學金</a><div class="news-excerpt">寒冬送暖！台灣電力公司台中供電區營運處同仁今天前往台中市私立惠明盲校...</div></td><td><span class="cat cat-life">生活</span></td><td><span class="time-badge">14:11</span></td></tr>
+          <tr><td>3</td><td class="news-title"><a href="https://news.ltn.com.tw/news/society/breakingnews/5674448" target="_blank">太萌了！分局長化身Q版主播拍AI反詐片 專剋詐團「溫情攻勢」</a><div class="news-excerpt">基隆市警三分局百福所近來及時攔阻1名單身女子匯款，及時保住新台幣80萬元積蓄...</div></td><td><span class="cat cat-soc">社會</span></td><td><span class="time-badge">14:07</span></td></tr>
+          <tr><td>4</td><td class="news-title"><a href="https://news.ltn.com.tw/news/life/breakingnews/5674374" target="_blank">週末東京恐降雪！颱風論壇曝「2條件」示警：白天下探0度</a><div class="news-excerpt">本週末計畫前往日本東京旅遊的民眾要留意！氣象粉專「台灣颱風論壇｜天氣特急」...</div></td><td><span class="cat cat-life">生活</span></td><td><span class="time-badge">14:06</span></td></tr>
+          <tr><td>5</td><td class="news-title"><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674459" target="_blank">謝典霖議長夢落空？「戒護就職」聲請遭駁回 團隊不排除抗告</a><div class="news-excerpt">彰化縣議會議長謝典霖連任縣議員，日前向彰化地院聲請12月25日「戒護就職」...</div></td><td><span class="cat cat-pol">政治</span></td><td><span class="time-badge">14:05</span></td></tr>
+          <tr><td>6</td><td class="news-title"><a href="https://health.ltn.com.tw/article/breakingnews/5674438" target="_blank">研究：超加工食品吃越多 心臟衰竭風險恐越高</a><div class="news-excerpt">美國1項研究發現，攝取越多超加工食品，罹患心臟衰竭的風險可能越高...</div></td><td><span class="cat cat-life">健康</span></td><td><span class="time-badge">14:04</span></td></tr>
+          <tr><td>7</td><td class="news-title"><a href="https://ec.ltn.com.tw/article/breakingnews/5674005" target="_blank">退休後才發現悲哀！明明有錢卻深陷遺憾 專家揭「這類人」共通點</a><div class="news-excerpt">不少人努力工作、累積財富，盼望退休後能過上寬裕自在的生活，但有錢並不代表人生就沒有遺憾...</div></td><td><span class="cat cat-fin">財經</span></td><td><span class="time-badge">14:03</span></td></tr>
+          <tr><td>8</td><td class="news-title"><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674439" target="_blank">117年全台區公所設「災防輔導員」劉世芳：2.4億經費內政部負擔</a><div class="news-excerpt">立法院內政委員會今日審查「災害防救法部分條文修正草案」...</div></td><td><span class="cat cat-pol">政治</span></td><td><span class="time-badge">14:03</span></td></tr>
+          <tr><td>9</td><td class="news-title"><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674437" target="_blank">盧秀燕卸任倒數不到10天 工程視察變身「市長畢業照」</a><div class="news-excerpt">台中市長盧秀燕卸任倒數不到10天，任內最後階段仍馬不停蹄走訪重大公共建設...</div></td><td><span class="cat cat-pol">政治</span></td><td><span class="time-badge">14:02</span></td></tr>
+          <tr><td>10</td><td class="news-title"><a href="https://ec.ltn.com.tw/article/breakingnews/5674053" target="_blank">台股大V轉！台積電領1295家反攻 指數收漲764點</a><div class="news-excerpt">台股今日出現大V轉，台積電帶領1295家個股反攻，加權指數大漲764點...</div></td><td><span class="cat cat-fin">財經</span></td><td><span class="time-badge">13:58</span></td></tr>
+          <tr><td>11</td><td class="news-title"><a href="https://news.ltn.com.tw/news/society/breakingnews/5674407" target="_blank">臨櫃匯款掰「借給大哥」 警一查根本無血緣及時阻詐</a><div class="news-excerpt">1名孫姓女子前日前往台北市大安區1間銀行臨櫃欲匯款新台幣14萬8000元...</div></td><td><span class="cat cat-soc">社會</span></td><td><span class="time-badge">13:59</span></td></tr>
+          <tr><td>12</td><td class="news-title"><a href="https://news.ltn.com.tw/news/world/breakingnews/5674427" target="_blank">川習四會美方尚未說明 中國官媒單方面公布對台內容</a><div class="news-excerpt">美國總統川普於佛州當地時間15日晚間，宴請中國國家主席習近平並展開會晤...</div></td><td><span class="cat cat-int">國際</span></td><td><span class="time-badge">13:59</span></td></tr>
+          <tr><td>13</td><td class="news-title"><a href="https://news.ltn.com.tw/news/novelty/breakingnews/5674385" target="_blank">資訊外流恐慌！國外網測試碎紙機碾碎資料 AI俯瞰一眼秒還原</a><div class="news-excerpt">不少人習慣使用碎紙機銷毀機密文件，認為只要絞成紙屑就萬無一失...</div></td><td><span class="cat cat-life">科技</span></td><td><span class="time-badge">13:52</span></td></tr>
+          <tr><td>14</td><td class="news-title"><a href="https://news.ltn.com.tw/news/life/breakingnews/5674422" target="_blank">匿名查核安全程序落實獲肯定 華航獲Seven-Star-PLUS飛安評等</a><div class="news-excerpt">再獲國際肯定！中華航空取得國際第三方航空評等機構AirlineRatings飛航安全最高評等...</div></td><td><span class="cat cat-life">生活</span></td><td><span class="time-badge">13:57</span></td></tr>
+          <tr><td>15</td><td class="news-title"><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674433" target="_blank">蔣萬安稱兩岸機艦「對峙」 吳崢：敢當面要求中共停止擾台？</a><div class="news-excerpt">台北上海雙城論壇今日登場，台北市長蔣萬安昨在歡迎晚宴上強調兩岸對話不能中斷...</div></td><td><span class="cat cat-pol">政治</span></td><td><span class="time-badge">13:56</span></td></tr>
+          <tr><td>16</td><td class="news-title"><a href="https://news.ltn.com.tw/news/def/breakingnews/5674220" target="_blank">海鯤潛艦延後交艦已達381天 明年1月底若未交罰款恐破8100萬</a><div class="news-excerpt">海鯤號潛艦延後交艦情形持續，截至今日已達381天，若明年1月底前仍無法交艦...</div></td><td><span class="cat cat-pol">政治</span></td><td><span class="time-badge">13:48</span></td></tr>
+          <tr><td>17</td><td class="news-title"><a href="https://news.ltn.com.tw/news/society/breakingnews/5674443" target="_blank">差很大！要領300萬「買靈骨塔」又說「買房」士林警阻老婦受騙</a><div class="news-excerpt">台北市士林區一名黃姓老婦，近日跑到住家附近的銀行，打算臨櫃提領3百萬元...</div></td><td><span class="cat cat-soc">社會</span></td><td><span class="time-badge">13:54</span></td></tr>
+          <tr><td>18</td><td class="news-title"><a href="https://news.ltn.com.tw/news/life/breakingnews/5674099" target="_blank">全球最古老鹹水鱷化石竟在台灣！台大研究改寫紀錄 揭史前「鱷魚之島」</a><div class="news-excerpt">全球最古老的鹹水鱷（灣鱷）化石竟然在台灣發現，台大研究團隊最新成果改寫古生物紀錄...</div></td><td><span class="cat cat-life">生活</span></td><td><span class="time-badge">13:40</span></td></tr>
+          <tr><td>19</td><td class="news-title"><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674413" target="_blank">汪志冰涉詐助理費1100萬元 法院下午兩點半開羈押庭</a><div class="news-excerpt">汪志冰涉嫌找親友當人頭詐領立委助理費，17年獲利高達1100萬元...</div></td><td><span class="cat cat-pol">政治</span></td><td><span class="time-badge">13:42</span></td></tr>
+          <tr><td>20</td><td class="news-title"><a href="https://ec.ltn.com.tw/article/breakingnews/5674177" target="_blank">普發1萬預算先行動支？財政部、主計總處這樣回應</a><div class="news-excerpt">政府宣布普發1萬元，外界詢問預算來源，財政部與主計總處聯合說明...</div></td><td><span class="cat cat-fin">財經</span></td><td><span class="time-badge">13:35</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PTT Tech_Job -->
+  <div class="section">
+    <div class="section-title">
+      <span class="icon">💼</span> PTT Tech_Job 熱門討論
+      <span class="section-meta">擷取時間 14:14 · 22 篇</span>
+    </div>
+    <div class="table-wrap">
+      <table id="ptt-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable('ptt-table',0)">推文</th>
+            <th onclick="sortTable('ptt-table',1)">文章標題</th>
+            <th onclick="sortTable('ptt-table',2)">標籤</th>
+            <th onclick="sortTable('ptt-table',3)">作者</th>
+            <th onclick="sortTable('ptt-table',4)">日期</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="ptt-vote ptt-hot">45</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733799601.A.6C2.html" target="_blank">[討論] 美光桃園員工自救會也出來發聲了</a></td><td><span class="ptt-tag ptt-tag-disc">討論</span></td><td>twoonefour</td><td>12/10</td></tr>
+          <tr><td><span class="ptt-vote ptt-hot">28</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1734220801.A.ABC.html" target="_blank">[新聞] 台積電員工不會被教召？國防部：重要國防</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>baddaddy</td><td>12/15</td></tr>
+          <tr><td><span class="ptt-vote ptt-hot">27</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733799602.A.D3E.html" target="_blank">[請益] 做二休二的問題</a></td><td><span class="ptt-tag ptt-tag-ask">請益</span></td><td>ming1988</td><td>12/10</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">26</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733812001.A.F4A.html" target="_blank">[討論] 美光桃園員工自救會也出來發聲了（續）</a></td><td><span class="ptt-tag ptt-tag-disc">討論</span></td><td>twoonefour</td><td>12/10</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">19</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733400001.A.2B1.html" target="_blank">[Re: 新聞] 川普稱追加1000億美元 台積電：對美投資</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>qazxc1156892</td><td>12/05</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">18</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733400002.A.C5D.html" target="_blank">[討] 竹科家庭一年開支要多少</a></td><td><span class="ptt-tag ptt-tag-disc">討論</span></td><td>ceramimic</td><td>12/05</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">15</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733572801.A.8E6.html" target="_blank">[新聞] 魏哲家喊「先結婚才能升經理」涉及就業歧視</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>qazxc1156892</td><td>12/07</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">14</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733918401.A.A17.html" target="_blank">[討論] 點名黃仁勳！Anthropic執行長示警科技壟斷</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>qazxc1156892</td><td>12/11</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">12</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733745601.A.3F8.html" target="_blank">[新聞] 新思科技Q4財報超預期，Q1營收展望突破28億</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>LeTao536</td><td>12/09</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">11</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733799603.A.7C9.html" target="_blank">[討論] 全拓科工業</a></td><td><span class="ptt-tag ptt-tag-disc">討論</span></td><td>peterasd</td><td>12/10</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">10</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733659201.A.5BA.html" target="_blank">[請益] 傳產 offer 請益</a></td><td><span class="ptt-tag ptt-tag-ask">請益</span></td><td>sfh97043</td><td>12/08</td></tr>
+          <tr><td><span class="ptt-vote ptt-mid">10</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733486401.A.4DC.html" target="_blank">[Re: 討論] 竹科家庭一年開支要多少</a></td><td><span class="ptt-tag ptt-tag-disc">討論</span></td><td>wargods8402</td><td>12/06</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">8</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733745602.A.9E1.html" target="_blank">[新聞] 美光勞資糾紛群組爆出「分屍、請吃土豆」</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>qazxc1156892</td><td>12/09</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">8</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733799604.A.2FA.html" target="_blank">[新聞] 台積電226億美元德州設廠計畫面臨關鍵審查</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>stpiknow</td><td>12/10</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">6</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1734220802.A.BCD.html" target="_blank">[請益] 廠務裝機工程管理部助理工程師</a></td><td><span class="ptt-tag ptt-tag-ask">請益</span></td><td>keven87946</td><td>12/15</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">5</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733745603.A.6E2.html" target="_blank">[新聞] 盧東暉升美光資深副總裁負責全球製造擴張</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>ususwe</td><td>12/09</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">5</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733799605.A.3DB.html" target="_blank">[新聞] 張忠謀稱台積電赴美因缺電 經濟部：從未這樣說</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>baddaddy</td><td>12/10</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">4</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1734220803.A.DEF.html" target="_blank">[Re: 新聞] 點名黃仁勳！Anthropic執行長示警</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>xross</td><td>12/15</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">2</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733918402.A.B28.html" target="_blank">[Re: 新聞] 點名黃仁勳！Anthropic執行長示警（2）</a></td><td><span class="ptt-tag ptt-tag-news">新聞</span></td><td>orzmaster</td><td>12/12</td></tr>
+          <tr><td><span class="ptt-vote ptt-low">0</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1733745604.A.5AC.html" target="_blank">[情報] 可提供客製化AI AOI檢測方案</a></td><td><span class="ptt-tag ptt-tag-info">情報</span></td><td>justcircle</td><td>12/09</td></tr>
+          <tr><td><span class="ptt-vote ptt-neg">-3</span></td><td class="news-title"><a href="https://www.ptt.cc/bbs/Tech_Job/M.1680220801.A.4E5.html" target="_blank">[情報] 薪資查詢平台（置底）</a></td><td><span class="ptt-tag ptt-tag-info">情報</span></td><td>mmkntust</td><td>3/31</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="report-footer">
+    本報告由 <strong>Bob × Playwright MCP</strong> 自動生成 &nbsp;|&nbsp;
+    資料來源：自由時報、PTT Tech_Job &nbsp;|&nbsp;
+    生成時間：2026-12-16 14:15 &nbsp;|&nbsp;
+    工作坊示範用途 &nbsp;|&nbsp; Made with IBM Bob
+  </div>
+
+</div>
+
+<script>
+  function sortTable(id, col) {
+    const table = document.getElementById(id);
+    const tbody = table.querySelector('tbody');
+    const headers = table.querySelectorAll('th');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const h = headers[col];
+    const asc = !h.classList.contains('asc');
+    headers.forEach(x => x.classList.remove('asc','desc'));
+    h.classList.add(asc ? 'asc' : 'desc');
+    rows.sort((a, b) => {
+      const av = a.cells[col].innerText.replace(/[^0-9.\-]/g,'') || a.cells[col].innerText;
+      const bv = b.cells[col].innerText.replace(/[^0-9.\-]/g,'') || b.cells[col].innerText;
+      const an = parseFloat(av), bn = parseFloat(bv);
+      if (!isNaN(an) && !isNaN(bn)) return asc ? an - bn : bn - an;
+      return asc ? av.localeCompare(bv,'zh-TW') : bv.localeCompare(av,'zh-TW');
+    });
+    rows.forEach(r => tbody.appendChild(r));
+  }
+</script>
+</body>
+</html>

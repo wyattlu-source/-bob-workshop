@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣網頁資料擷取報告 — 2026/12/16</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1f2328;
+    background: #f7f8fa;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    background: #1f2328;
+    color: #fff;
+    padding: 32px 24px 24px;
+    text-align: center;
+  }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .page-header .subtitle {
+    font-size: 13px;
+    color: #8b949e;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Summary strip ── */
+  .summary-bar {
+    display: flex;
+    gap: 1px;
+    background: #e5e7eb;
+  }
+  .summary-card {
+    flex: 1;
+    background: #fff;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .summary-card .num {
+    font-size: 28px;
+    font-weight: 700;
+    color: #3b82d4;
+    display: block;
+  }
+  .summary-card .label {
+    font-size: 12px;
+    color: #57606a;
+    margin-top: 2px;
+  }
+
+  /* ── Section containers ── */
+  .section {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 20px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .section-title h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1f2328;
+  }
+  .section-title .source-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge-ltn { background: #fff3cd; color: #856404; }
+  .badge-ptt { background: #d1e7dd; color: #0a3622; }
+
+  /* ── Description box ── */
+  .desc-box {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #3b82d4;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #57606a;
+    line-height: 1.7;
+  }
+
+  /* ── Table ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: #f7f8fa;
+    color: #57606a;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid #e5e7eb;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid #f0f1f3; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f7f9fb; }
+  td { padding: 10px 14px; vertical-align: top; }
+  td a { color: #3b82d4; text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+
+  /* ── Category tags ── */
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .tag-politics  { background: #fff0f0; color: #c0392b; }
+  .tag-economy   { background: #fff8e6; color: #9b6500; }
+  .tag-defense   { background: #e9f0fb; color: #2563a8; }
+  .tag-life      { background: #f0fdf4; color: #166534; }
+  .tag-health    { background: #fdf4ff; color: #7e22ce; }
+  .tag-ent       { background: #fff0fb; color: #9d174d; }
+  .tag-tech      { background: #eff6ff; color: #1d4ed8; }
+  .tag-estate    { background: #fff7ed; color: #9a3412; }
+  .tag-novelty   { background: #f0f9ff; color: #0369a1; }
+  .tag-news      { background: #f1f8ff; color: #0550ae; }
+  .tag-discuss   { background: #fefce8; color: #713f12; }
+  .tag-ask       { background: #f0fdf4; color: #14532d; }
+  .tag-info      { background: #faf5ff; color: #581c87; }
+  .tag-announce  { background: #fff1f2; color: #881337; }
+
+  /* ── Push count ── */
+  .push-num {
+    font-weight: 700;
+    min-width: 32px;
+    text-align: center;
+    display: inline-block;
+  }
+  .push-high { color: #c0392b; }
+  .push-mid  { color: #d97706; }
+  .push-low  { color: #57606a; }
+  .push-neg  { color: #7c3aed; }
+
+  /* ── Time cell ── */
+  .time-cell { color: #57606a; white-space: nowrap; font-size: 12px; }
+
+  /* ── Abstract ── */
+  .abstract-cell { max-width: 300px; color: #444; font-size: 12.5px; }
+
+  /* ── Footer ── */
+  .page-footer {
+    margin-top: 48px;
+    padding: 20px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center;
+    font-size: 12px;
+    color: #8b949e;
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────── PAGE HEADER ───────────── -->
+<div class="page-header">
+  <h1>🗞 台灣網頁資料擷取報告</h1>
+  <div class="subtitle">擷取日期：2026 年 12 月 16 日 &nbsp;|&nbsp; 資料來源：自由時報即時新聞 ✕ PTT Tech_Job 看板</div>
+</div>
+
+<!-- ───────────── SUMMARY BAR ───────────── -->
+<div class="summary-bar">
+  <div class="summary-card">
+    <span class="num">15</span>
+    <div class="label">自由時報即時新聞則數</div>
+  </div>
+  <div class="summary-card">
+    <span class="num">22</span>
+    <div class="label">PTT Tech_Job 文章則數</div>
+  </div>
+  <div class="summary-card">
+    <span class="num">37</span>
+    <div class="label">資料總筆數</div>
+  </div>
+  <div class="summary-card">
+    <span class="num">2</span>
+    <div class="label">來源網站數</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 1 — 自由時報即時新聞
+══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">
+    <h2>任務一：自由時報即時新聞（前 15 則）</h2>
+    <span class="source-badge badge-ltn">news.ltn.com.tw</span>
+  </div>
+
+  <div class="desc-box">
+    資料來源：<strong>自由時報電子報即時新聞</strong>（https://news.ltn.com.tw/list/breakingnews）。
+    以下為頁面靜態渲染時可見的前 15 則最新即時新聞，包含標題、發布時間、新聞分類及正文前 50 字摘要。
+    自由時報新聞列表的分類係依文章網址路徑（politics / def / ec / health / life / ent / 3c / estate 等）自動推斷。
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>標題</th>
+          <th>發布時間</th>
+          <th>分類</th>
+          <th>摘要（前 50 字）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><a href="https://estate.ltn.com.tw/article/29680" target="_blank">台積電楠梓廠接高鐵「最後一哩路」過關 1200萬買房差在哪</a></td>
+          <td class="time-cell">14:44</td>
+          <td><span class="tag tag-estate">地產</span></td>
+          <td class="abstract-cell">台積電楠梓廠往高鐵左營站，將多一條通勤路線。高雄市都委會16日通過楠梓園區東路延伸案，規劃在半屏山東側、鐵路旁新闢約935公尺道路，從東南水泥舊廠...</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><a href="https://news.ltn.com.tw/news/def/breakingnews/5674503" target="_blank">M1A2T首入聯勇驗證跨軍種作戰 第一線讚效能、火力大躍進</a></td>
+          <td class="time-cell">14:42</td>
+          <td><span class="tag tag-defense">軍武</span></td>
+          <td class="abstract-cell">陸軍聯兵584旅今（16）日在恆春三軍聯訓基地保力山訓場進行「三軍聯合火力實彈測考115之5、6號」日間實彈射擊，這也是M1A2T戰車首度投入跨軍種聯合作戰...</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><a href="https://ec.ltn.com.tw/article/breakingnews/5674466" target="_blank">黃仁勳害慘！輝達股價已暴跌50％市值蒸發96兆元 市場波動加劇</a></td>
+          <td class="time-cell">14:42</td>
+          <td><span class="tag tag-economy">財經</span></td>
+          <td class="abstract-cell">圍繞輝達的種種風波導致其股價從歷史最高點暴跌50%，執行長黃仁勳也因此受到大眾的密切關注。輝達股價週二收盤下跌3.6%，至119.18美元，低於10月6日...</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><a href="https://ec.ltn.com.tw/article/breakingnews/5674490" target="_blank">退休前想不到！最殘酷現實曝光 比沒錢更難受</a></td>
+          <td class="time-cell">14:42</td>
+          <td><span class="tag tag-economy">財經</span></td>
+          <td class="abstract-cell">退休後的生活真的能無憂無慮嗎？隨著平均壽命延長，退休人士可能還要面對長達數十年的生活開銷，從醫療照護、居住需求到家庭責任，都可能隨年齡增長而改變...</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674506" target="_blank">雙城論壇層級對等？王世堅拋「三不」：和平不是跪著求來的</a></td>
+          <td class="time-cell">14:40</td>
+          <td><span class="tag tag-politics">政治</span></td>
+          <td class="abstract-cell">第17屆台北上海城市論壇（雙城論壇）今（16日）登場，由上海市副市長盧山率團來台參與。民進黨立委王世堅提出兩岸交流「三不」呼籲，包括不是地方對中央...</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><a href="https://news.ltn.com.tw/news/def/breakingnews/5674522" target="_blank">情報中將退伍改行搞水泥 郭先琛帶領老牌企業翻轉盈餘倍增</a></td>
+          <td class="time-cell">14:40</td>
+          <td><span class="tag tag-defense">軍武</span></td>
+          <td class="abstract-cell">曾經掌管國軍神祕情報單位的前國防部電展室主任郭先琛中將，退伍後沒選擇低調養老，而是將自身領導經驗，華麗轉身跨足傳統產業，出任退輔會轉投資的欣欣水泥...</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><a href="https://ent.ltn.com.tw/news/breakingnews/5674509" target="_blank">宇宙認王子邀約打球 曝私下互動揭他近況</a></td>
+          <td class="time-cell">14:39</td>
+          <td><span class="tag tag-ent">娛樂</span></td>
+          <td class="abstract-cell">棒棒堂成員「王子」邱勝翊因涉入閃兵案及粿王不倫風波，演藝工作全面停擺，至今神隱未公開露面，日前更被爆他長居的內湖豪宅遭屋主昆凌收回出售...</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><a href="https://ec.ltn.com.tw/article/breakingnews/5674502" target="_blank">台綜院上修台灣2026經濟成長率13.25％ 明年估6.25％</a></td>
+          <td class="time-cell">14:38</td>
+          <td><span class="tag tag-economy">財經</span></td>
+          <td class="abstract-cell">台灣綜合研究院（台綜院）最新預測，將台灣2026年實質經濟成長率由9.33%上修至13.25%，上修3.92個百分點；預估2027年實質經濟成長率...</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td><a href="https://ec.ltn.com.tw/article/breakingnews/5674501" target="_blank">聯電攜手新加坡Silicon Box 加速推動面板級封裝商用化</a></td>
+          <td class="time-cell">14:36</td>
+          <td><span class="tag tag-tech">科技</span></td>
+          <td class="abstract-cell">晶圓代工廠聯電（2303）今（16）日宣布與新加坡半導體先進封裝整合代工廠Silicon Box合作，共同開發一站式AI晶片與小晶片（chiplet）製造...</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><a href="https://health.ltn.com.tw/article/breakingnews/5674496" target="_blank">陶晶瑩喊雙城醫美交流 美容外科醫學會：應限學術、赴中整形恐求償無門</a></td>
+          <td class="time-cell">14:34</td>
+          <td><span class="tag tag-health">健康</span></td>
+          <td class="abstract-cell">藝人陶晶瑩今（16日）擔任台北上海雙城論壇主持人，笑問在場來賓「我很漂亮對吧！醫美也是要做的，未來也要有這方面的交流。」台灣美容外科醫學會...</td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td><a href="https://ent.ltn.com.tw/news/breakingnews/5674505" target="_blank">挑戰台灣謎之飲料！日本大胃女王豪邁喝一口 下秒狂喊「啊啊啊後勁來了」</a></td>
+          <td class="time-cell">14:34</td>
+          <td><span class="tag tag-ent">娛樂</span></td>
+          <td class="abstract-cell">日本知名大胃女王安潔拉佐藤近期頻頻來台品嚐美食，這次她在台中挑戰當地特殊飲品「東泉拿鐵」，沒想到將東泉辣椒醬加入咖啡拿鐵，第一口喝下去還以為...</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td><a href="https://ec.ltn.com.tw/article/breakingnews/5674357" target="_blank">只買1檔持有到2030年選誰？外媒點名「一定是台積電」 理由全說了</a></td>
+          <td class="time-cell">14:32</td>
+          <td><span class="tag tag-economy">財經</span></td>
+          <td class="abstract-cell">AI浪潮持續推升半導體產業需求，輝達（NVIDIA）與博通（Broadcom）成為市場焦點。不過，若只能挑選一檔AI晶片股，並打算一路持有至2030年...</td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td><a href="https://ec.ltn.com.tw/article/breakingnews/5674499" target="_blank">永豐MMA非約轉 新增跨裝置驗證機制</a></td>
+          <td class="time-cell">14:32</td>
+          <td><span class="tag tag-economy">財經</span></td>
+          <td class="abstract-cell">為強化金融交易安全並降低詐騙風險，永豐銀行表示，即日起，個人電腦網頁版「MMA金融交易網」非約定轉帳功能新增跨裝置驗證機制；使用者於個人行...</td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674504" target="_blank">彰化立委補選 蕭景田：努力「藍白合」、最晚明年初定案</a></td>
+          <td class="time-cell">14:32</td>
+          <td><span class="tag tag-politics">政治</span></td>
+          <td class="abstract-cell">彰化縣第四選區立委陳素月當選彰化縣長後，其所遺留的立委職缺將進行補選，有意角逐的人選陸續浮出檯面。國民黨彰化縣黨部主委蕭景田今天表示...</td>
+        </tr>
+        <tr>
+          <td>15</td>
+          <td><a href="https://news.ltn.com.tw/news/politics/breakingnews/5674491" target="_blank">汪志冰涉詐助理費聲押！ 北市議長投票若少1席 民眾黨成關鍵少數</a></td>
+          <td class="time-cell">14:31</td>
+          <td><span class="tag tag-politics">政治</span></td>
+          <td class="abstract-cell">國民黨籍台北市議員汪志冰涉詐領助理費，檢方聲押禁見。由於汪志冰涉犯的是貪污罪，不符合落選人遞補狀況。而25日台北市議會就要宣誓就職...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SECTION 2 — PTT Tech_Job
+══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">
+    <h2>任務二：PTT Tech_Job 看板文章列表</h2>
+    <span class="source-badge badge-ptt">ptt.cc/bbs/Tech_Job</span>
+  </div>
+
+  <div class="desc-box">
+    資料來源：<strong>批踢踢實業坊 Tech_Job 看板</strong>（https://www.ptt.cc/bbs/Tech_Job/index.html）。
+    以下為最新一頁所有可見文章，含標題、推文數、作者及發布日期。
+    推文數色彩：<span style="color:#c0392b;font-weight:600;">紅色 ≥ 10</span>、
+    <span style="color:#d97706;font-weight:600;">橙色 ≥ 5</span>、
+    灰色 &lt; 5、
+    <span style="color:#7c3aed;font-weight:600;">紫色代表負評(X)</span>。
+    看板置底文（置頂公告）標示於列表底部。
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>標題</th>
+          <th>推文數</th>
+          <th>作者</th>
+          <th>發布日期</th>
+          <th>分類</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796438367.A.034.html" target="_blank">[新聞] 川普稱追加1000億美元 台積電：對美投資</a></td>
+          <td><span class="push-num push-high">18</span></td>
+          <td>qazxc1156892</td>
+          <td class="time-cell">12/05</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796475523.A.357.html" target="_blank">[討論] 竹科家庭一年開支要多少</a></td>
+          <td><span class="push-num push-low">—</span></td>
+          <td>ceramimic</td>
+          <td class="time-cell">12/05</td>
+          <td><span class="tag tag-discuss">討論</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796517370.A.6BF.html" target="_blank">Re: [討論] 寶寶開獎了?</a></td>
+          <td><span class="push-num push-high">19</span></td>
+          <td>wargods8402</td>
+          <td class="time-cell">12/06</td>
+          <td><span class="tag tag-discuss">討論</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796640055.A.07A.html" target="_blank">[新聞] 魏哲家喊「先結婚才能升經理」　涉及就業歧視</a></td>
+          <td><span class="push-num push-high">45</span></td>
+          <td>qazxc1156892</td>
+          <td class="time-cell">12/07</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796743935.A.4BF.html" target="_blank">[請益] 傳產offer請益</a></td>
+          <td><span class="push-num push-mid">10</span></td>
+          <td>sfh97043</td>
+          <td class="time-cell">12/08</td>
+          <td><span class="tag tag-ask">請益</span></td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796804905.A.552.html" target="_blank">[情報] 可提供客製化AI AOI檢測方案</a></td>
+          <td><span class="push-num push-low">—</span></td>
+          <td>justcircle</td>
+          <td class="time-cell">12/09</td>
+          <td><span class="tag tag-info">情報</span></td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796808159.A.6C7.html" target="_blank">[新聞] 美光勞資糾紛群組爆出「分屍、請吃土豆」</a></td>
+          <td><span class="push-num push-mid">5</span></td>
+          <td>qazxc1156892</td>
+          <td class="time-cell">12/09</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796812092.A.76F.html" target="_blank">[新聞] 新思科技Q4財報超預期，Q1營收展望突破28億</a></td>
+          <td><span class="push-num push-low">—</span></td>
+          <td>LeTao536</td>
+          <td class="time-cell">12/09</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796817152.A.A1A.html" target="_blank">[新聞] 盧東暉升美光資深副總裁　負責全球製造擴展</a></td>
+          <td><span class="push-num push-high">12</span></td>
+          <td>ususwe</td>
+          <td class="time-cell">12/09</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796881517.A.354.html" target="_blank">[新聞] 張忠謀稱台積電赴美因缺電 經濟部：從未</a></td>
+          <td><span class="push-num push-neg">X1</span></td>
+          <td>baddaddy</td>
+          <td class="time-cell">12/10</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796886537.A.4D8.html" target="_blank">[新聞] 台積電226億美元德州設廠計畫面臨關鍵審查，租稅優惠、水電</a></td>
+          <td><span class="push-num push-mid">5</span></td>
+          <td>stpiknow</td>
+          <td class="time-cell">12/10</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796890716.A.4BE.html" target="_blank">[請益] 做二休二的問題</a></td>
+          <td><span class="push-num push-high">27</span></td>
+          <td>ming1988</td>
+          <td class="time-cell">12/10</td>
+          <td><span class="tag tag-ask">請益</span></td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796892531.A.1E2.html" target="_blank">[討論] 全拓科工業</a></td>
+          <td><span class="push-num push-high">11</span></td>
+          <td>peterasd</td>
+          <td class="time-cell">12/10</td>
+          <td><span class="tag tag-discuss">討論</span></td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796906697.A.94D.html" target="_blank">[討論] 美光桃園員工自救會也出來發聲了</a></td>
+          <td><span class="push-num push-high">26</span></td>
+          <td>twoonefour</td>
+          <td class="time-cell">12/10</td>
+          <td><span class="tag tag-discuss">討論</span></td>
+        </tr>
+        <tr>
+          <td>15</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1796963474.A.C17.html" target="_blank">[新聞] 點名黃仁勳！Anthropic執行長示警：科技</a></td>
+          <td><span class="push-num push-high">14</span></td>
+          <td>qazxc1156892</td>
+          <td class="time-cell">12/11</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>16</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1797066039.A.B11.html" target="_blank">Re: [新聞] 點名黃仁勳！Anthropic執行長示警：科技</a></td>
+          <td><span class="push-num push-high">12</span></td>
+          <td>orzmaster</td>
+          <td class="time-cell">12/12</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>17</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1797326590.A.416.html" target="_blank">Re: [新聞] 點名黃仁勳！Anthropic執行長示警：科技</a></td>
+          <td><span class="push-num push-low">—</span></td>
+          <td>xross</td>
+          <td class="time-cell">12/15</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr>
+          <td>18</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1797328766.A.866.html" target="_blank">[請益] 廠務裝機工程管理部 助理工程師</a></td>
+          <td><span class="push-num push-low">4</span></td>
+          <td>keven87946</td>
+          <td class="time-cell">12/15</td>
+          <td><span class="tag tag-ask">請益</span></td>
+        </tr>
+        <tr>
+          <td>19</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1797330112.A.D5E.html" target="_blank">[新聞] 台積電員工不會被教召？國防部：重要國防</a></td>
+          <td><span class="push-num push-high">29</span></td>
+          <td>baddaddy</td>
+          <td class="time-cell">12/15</td>
+          <td><span class="tag tag-news">新聞</span></td>
+        </tr>
+        <tr style="background:#fafafa; border-top: 2px dashed #e5e7eb;">
+          <td>★</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1585618843.A.D43.html" target="_blank">[情報] 薪資查詢平台</a> <span style="font-size:11px;color:#57606a;">（置底）</span></td>
+          <td><span class="push-num push-mid">8</span></td>
+          <td>mmkntust</td>
+          <td class="time-cell">3/31</td>
+          <td><span class="tag tag-info">情報</span></td>
+        </tr>
+        <tr style="background:#fafafa;">
+          <td>★</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1750676350.A.8BD.html" target="_blank">[公告] 多重帳號違規處理說明與適用原則</a> <span style="font-size:11px;color:#57606a;">（公告）</span></td>
+          <td><span class="push-num push-high">15</span></td>
+          <td>AreLies</td>
+          <td class="time-cell">6/23</td>
+          <td><span class="tag tag-announce">公告</span></td>
+        </tr>
+        <tr style="background:#fafafa;">
+          <td>★</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1772035949.A.968.html" target="_blank">[公告] 板務處理</a> <span style="font-size:11px;color:#57606a;">（公告）</span></td>
+          <td><span class="push-num push-mid">6</span></td>
+          <td>jerejesse</td>
+          <td class="time-cell">2/26</td>
+          <td><span class="tag tag-announce">公告</span></td>
+        </tr>
+        <tr style="background:#fafafa;">
+          <td>★</td>
+          <td><a href="https://www.ptt.cc/bbs/Tech_Job/M.1773796833.A.7C7.html" target="_blank">[公告] Tech_Job板板規 2026.03.18</a> <span style="font-size:11px;color:#57606a;">（公告）</span></td>
+          <td><span class="push-num push-low">2</span></td>
+          <td>jerejesse</td>
+          <td class="time-cell">3/18</td>
+          <td><span class="tag tag-announce">公告</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ───────────── FOOTER ───────────── -->
+<div class="page-footer">
+  本報告由自動化網頁資料擷取任務產出，資料時間戳記：2026-12-16 14:46 (UTC+8)。<br>
+  資料來源版權分屬各原始網站所有，僅供學術與展示用途。
+  <br><br>
+  <span style="border-top: 1px solid #e5e7eb; display: inline-block; padding-top: 8px; color: #adb5bd;">Made with IBM Bob</span>
+</div>
+
+</body>
+</html>
