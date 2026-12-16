@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>資安情報日報 — 2026-12-16</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --critical: #f85149;
+      --high: #e3b341;
+      --medium: #3fb950;
+      --tag-bg: #21262d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 2.5rem;
+    }
+    header .logo { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    header h1 { font-size: 1.8rem; font-weight: 700; color: #fff; }
+    header .meta { margin-top: 0.6rem; color: var(--muted); font-size: 0.88rem; }
+    header .meta span { margin-right: 1.5rem; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem; }
+
+    /* Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.5rem;
+      text-align: center;
+    }
+    .card .num { font-size: 2.2rem; font-weight: 700; }
+    .card .label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card.critical .num { color: var(--critical); }
+    .card.high .num { color: var(--high); }
+    .card.medium .num { color: var(--medium); }
+    .card.total .num { color: var(--accent); }
+
+    /* Section */
+    .section { margin-bottom: 3rem; }
+    .section-header {
+      display: flex; align-items: center; gap: 0.8rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+    .section-header h2 { font-size: 1.15rem; font-weight: 600; color: #fff; }
+    .source-badge {
+      font-size: 0.72rem; padding: 0.15rem 0.5rem;
+      background: var(--tag-bg); border: 1px solid var(--border);
+      border-radius: 20px; color: var(--muted); white-space: nowrap;
+    }
+
+    /* Vuln cards */
+    .vuln-list { display: flex; flex-direction: column; gap: 1rem; }
+    .vuln-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.5rem;
+      border-left: 4px solid var(--border);
+    }
+    .vuln-card.critical { border-left-color: var(--critical); }
+    .vuln-card.high { border-left-color: var(--high); }
+    .vuln-card.medium { border-left-color: var(--medium); }
+
+    .vuln-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
+    .severity-badge {
+      font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem;
+      border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .severity-badge.critical { background: rgba(248,81,73,0.2); color: var(--critical); }
+    .severity-badge.high { background: rgba(227,179,65,0.2); color: var(--high); }
+    .severity-badge.medium { background: rgba(63,185,80,0.2); color: var(--medium); }
+
+    .cve-id { font-family: 'Courier New', monospace; font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+    .vendor-tag {
+      font-size: 0.75rem; padding: 0.15rem 0.5rem;
+      background: var(--tag-bg); border: 1px solid var(--border);
+      border-radius: 4px; color: var(--muted);
+    }
+    .added-tag {
+      font-size: 0.72rem; color: var(--muted);
+      margin-left: auto;
+    }
+
+    .vuln-title { font-weight: 600; color: #e6edf3; margin-bottom: 0.4rem; font-size: 0.95rem; }
+    .vuln-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.55; margin-bottom: 0.8rem; }
+
+    .remediation {
+      background: rgba(88,166,255,0.06);
+      border: 1px solid rgba(88,166,255,0.2);
+      border-radius: 6px;
+      padding: 0.7rem 1rem;
+      font-size: 0.85rem;
+    }
+    .remediation .rem-title { color: var(--accent); font-weight: 600; margin-bottom: 0.3rem; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; }
+    .remediation p { color: #a8c7f0; line-height: 1.5; }
+
+    /* News cards */
+    .news-list { display: flex; flex-direction: column; gap: 1rem; }
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.5rem;
+    }
+    .news-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.4rem; }
+    .news-title { font-size: 1rem; font-weight: 600; color: #e6edf3; margin-bottom: 0.5rem; }
+    .news-summary { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+    .news-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .tag {
+      font-size: 0.72rem; padding: 0.15rem 0.5rem;
+      background: var(--tag-bg); border: 1px solid var(--border);
+      border-radius: 4px; color: var(--muted);
+    }
+
+    /* Alert box */
+    .alert-box {
+      background: rgba(248,81,73,0.08);
+      border: 1px solid rgba(248,81,73,0.3);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 2rem;
+      display: flex; gap: 0.8rem; align-items: flex-start;
+    }
+    .alert-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .alert-content .alert-title { color: var(--critical); font-weight: 700; margin-bottom: 0.2rem; }
+    .alert-content p { color: var(--muted); font-size: 0.88rem; }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer .sources { margin-bottom: 0.5rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      header, .container, footer { padding-left: 1rem; padding-right: 1rem; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🛡 資安情報中心</div>
+  <h1>每日資安情報報告</h1>
+  <div class="meta">
+    <span>📅 報告日期：2026 年 12 月 16 日（星期三）</span>
+    <span>🕐 生成時間：2026-12-16 09:24 UTC+8</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Alert -->
+  <div class="alert-box">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-content">
+      <div class="alert-title">緊急警示：CISA 新增最新 KEV — ONLYOFFICE 與 VMware vCenter 漏洞 (2026-12-15)</div>
+      <p>CISA 於 2026-12-15 新增兩個高危漏洞至已知被利用漏洞目錄，補丁截止日期為 2026-12-18，請聯邦機構及各組織優先處理。</p>
+    </div>
+  </div>
+
+  <!-- 統計 -->
+  <div class="summary-grid">
+    <div class="card critical">
+      <div class="num">6</div>
+      <div class="label">緊急漏洞</div>
+    </div>
+    <div class="card high">
+      <div class="num">7</div>
+      <div class="label">高危漏洞</div>
+    </div>
+    <div class="card medium">
+      <div class="num">3</div>
+      <div class="label">中危漏洞</div>
+    </div>
+    <div class="card total">
+      <div class="num">5</div>
+      <div class="label">重大資安新聞</div>
+    </div>
+  </div>
+
+  <!-- CISA KEV -->
+  <div class="section">
+    <div class="section-header">
+      <h2>🔴 CISA 已知被利用漏洞 (KEV) — 最新異動</h2>
+      <span class="source-badge">CISA KEV Catalog</span>
+    </div>
+    <div class="vuln-list">
+
+      <!-- CVE-2026-142119 -->
+      <div class="vuln-card critical">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急</span>
+          <span class="cve-id">CVE-2026-142119</span>
+          <span class="vendor-tag">ONLYOFFICE | Workspace</span>
+          <span class="added-tag">📅 新增：2026-12-15 ｜ 截止：2026-12-18</span>
+        </div>
+        <div class="vuln-title">ONLYOFFICE Workspace 資料真實性驗證不足漏洞</div>
+        <div class="vuln-desc">
+          在 Linux + Mono 環境部署的 ONLYOFFICE Workspace 中，認證頁面未驗證 ViewState 資料完整性，允許未經身份驗證的遠端攻擊者以 ONLYOFFICE 服務帳號權限執行任意命令。CWE-345 / CWE-502。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>依廠商指示立即套用修補程式。若無修補措施，停止使用受影響產品。需評估網路曝露程度，並依 BOD 26-04 修補期限（12/18）前完成更新。建議驗證所有 Linux/Mono 部署環境是否受影響。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-123903 -->
+      <div class="vuln-card critical">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急</span>
+          <span class="cve-id">CVE-2026-123903</span>
+          <span class="vendor-tag">Broadcom | VMware vCenter Server</span>
+          <span class="added-tag">📅 新增：2026-12-15 ｜ 截止：2026-12-18</span>
+        </div>
+        <div class="vuln-title">VMware vCenter Server 認證繞過漏洞</div>
+        <div class="vuln-desc">
+          VMware Directory Service (vmdir) 存在身份驗證不當漏洞。未認證遠端攻擊者可繞過認證、執行未授權特權目錄操作，包含建立管理員帳號並存取敏感 vCenter SSO 資訊。CWE-287。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即套用 Broadcom 官方安全更新。限制 vmdir 服務的網路存取，僅允許必要管理 IP 連線。稽核 vCenter SSO 帳號，確認無異常管理員帳號被建立。截止日期 2026-12-18 前完成修補。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-142748 -->
+      <div class="vuln-card critical">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急</span>
+          <span class="cve-id">CVE-2026-142748</span>
+          <span class="vendor-tag">Microsoft | .NET Framework</span>
+          <span class="added-tag">📅 新增：2026-12-09 ｜ 截止：2026-12-12 ⚠️ 已逾期</span>
+        </div>
+        <div class="vuln-title">Microsoft .NET Framework 程式碼注入漏洞（已用於勒索軟體攻擊）</div>
+        <div class="vuln-desc">
+          .NET Framework ASP.NET 動態編譯管線存在程式碼注入漏洞。未認證攻擊者可透過特製 HTTP 請求路徑執行任意程式碼。<strong style="color:var(--critical)">此漏洞已確認用於勒索軟體攻擊活動。</strong> CWE-94。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即套用 Microsoft 安全更新（此漏洞已超過截止日期，需緊急處置）。停用非必要的 ASP.NET 動態編譯功能。部署 WAF 規則阻擋可疑 HTTP 路徑請求。已確認用於勒索軟體，請加強端點偵測與回應 (EDR) 監控。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-145693 -->
+      <div class="vuln-card critical">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急</span>
+          <span class="cve-id">CVE-2026-145693</span>
+          <span class="vendor-tag">Microsoft | Exchange Server</span>
+          <span class="added-tag">📅 新增：2026-12-07 ｜ 截止：2026-12-10 ⚠️ 已逾期</span>
+        </div>
+        <div class="vuln-title">Microsoft Exchange Server OWA 跨站腳本 (XSS) 漏洞</div>
+        <div class="vuln-desc">
+          Exchange Server Outlook on the Web (OWA) 存在 XSS 漏洞。未認證攻擊者傳送含惡意腳本的電子郵件，當受害者在 OWA 中閱覽時，攻擊者可讀取或代理受害者帳號發送郵件。此為正在被積極利用的 Zero-Day。CWE-79。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即套用 Microsoft 2026 年 12 月安全性更新。檢視 Exchange Server 郵件日誌，確認是否有可疑的腳本內嵌郵件。考慮暫時停用 OWA 或限制其存取，直到補丁套用完成。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-147577 -->
+      <div class="vuln-card critical">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急</span>
+          <span class="cve-id">CVE-2026-147577</span>
+          <span class="vendor-tag">Fortinet | FortiAnalyzer & FortiManager</span>
+          <span class="added-tag">📅 新增：2026-12-10 ｜ 截止：2026-12-13 ⚠️ 已逾期</span>
+        </div>
+        <div class="vuln-title">Fortinet FortiAnalyzer / FortiManager 身份驗證不當漏洞</div>
+        <div class="vuln-desc">
+          FortiAnalyzer 與 FortiManager 存在身份驗證繞過漏洞，未認證攻擊者可透過特製 HTTP/HTTPS 請求對受影響設備執行管理指令。CWE-287。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即升級至 Fortinet 官方修補版本。若暫無法升級，限制 FortiAnalyzer/FortiManager 管理介面的網路存取，僅允許受信任 IP。稽核管理操作日誌確認是否有異常命令執行記錄。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-145717 -->
+      <div class="vuln-card critical">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急</span>
+          <span class="cve-id">CVE-2026-145717</span>
+          <span class="vendor-tag">F5 | BIG-IP APM</span>
+          <span class="added-tag">📅 新增：2026-12-09 ｜ 截止：2026-12-12 ⚠️ 已逾期</span>
+        </div>
+        <div class="vuln-title">F5 BIG-IP APM 動態程式碼注入 (Eval Injection) 漏洞</div>
+        <div class="vuln-desc">
+          BIG-IP APM 設定了 VDI Profile 時，未認證遠端攻擊者可傳送特製請求讓 TMM 執行攻擊者提供的程式碼，造成任意程式碼執行。CWE-95。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即套用 F5 官方安全更新。若未使用 VDI Profile 功能，可移除相關設定以降低風險。限制 BIG-IP 管理介面僅限受信任網段存取。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-131530 -->
+      <div class="vuln-card high">
+        <div class="vuln-top">
+          <span class="severity-badge high">🟡 高危</span>
+          <span class="cve-id">CVE-2026-131530</span>
+          <span class="vendor-tag">Cisco | Secure Email Gateway</span>
+          <span class="added-tag">📅 新增：2026-12-09 ｜ 截止：2026-12-12 ⚠️ 已逾期</span>
+        </div>
+        <div class="vuln-title">Cisco Secure Email Gateway 動態程式碼注入漏洞</div>
+        <div class="vuln-desc">
+          Cisco AsyncOS 的反垃圾郵件引擎郵件標頭解析邏輯存在漏洞，未認證遠端攻擊者可透過特製 SMTP 標頭取得底層作業系統 root 層級執行權限。CWE-95。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即升級 Cisco AsyncOS 至最新修補版本。在修補前，可考慮在上游部署額外的郵件過濾機制，以降低惡意 SMTP 標頭進入的風險。監控 Email Gateway 是否有異常程序執行。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-105519 -->
+      <div class="vuln-card high">
+        <div class="vuln-top">
+          <span class="severity-badge high">🟡 高危</span>
+          <span class="cve-id">CVE-2026-105519</span>
+          <span class="vendor-tag">Microsoft | Windows IIS</span>
+          <span class="added-tag">📅 新增：2026-12-10 ｜ 截止：2026-12-13 ⚠️ 已逾期</span>
+        </div>
+        <div class="vuln-title">Microsoft Windows IIS 路徑等效解析不當漏洞 (Remote Code Execution)</div>
+        <div class="vuln-desc">
+          Windows IIS 存在路徑等效解析不當漏洞，允許未認證攻擊者透過網路執行任意程式碼。需要受影響應用程式使用 ASP.NET Forms 認證與基於設定的存取限制。CWE-41。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>套用 2026 年 12 月 Microsoft 安全性更新（KB5134635 / KB5135566 等）。檢視所有 IIS 應用程式是否使用 Forms 認證搭配路徑保護設定。考慮暫時禁用受影響的 ASP.NET 組態配置直到補丁完成。</p>
+        </div>
+      </div>
+
+      <!-- CVE-2026-52910 Linux Kernel -->
+      <div class="vuln-card high">
+        <div class="vuln-top">
+          <span class="severity-badge high">🟡 高危</span>
+          <span class="cve-id">CVE-2026-52910</span>
+          <span class="vendor-tag">Linux | Kernel</span>
+          <span class="added-tag">📅 新增：2026-12-09 ｜ 截止：2026-12-12 ⚠️ 已逾期</span>
+        </div>
+        <div class="vuln-title">Linux Kernel BPF Reuseport 競爭條件漏洞 (本機提權)</div>
+        <div class="vuln-desc">
+          Linux Kernel BPF reuseport 機制存在競爭條件，當 cBPF 程式被卸載時可能仍被既有讀者存取，造成 Use-After-Free 與記憶體損毀。本機攻擊者可利用此漏洞提升至 root 權限。CWE-362。
+        </div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即套用 Linux Kernel 最新安全性更新或各 Linux 發行版（RHEL、Ubuntu、Debian 等）提供的核心修補套件。限制非必要使用者對 BPF 相關系統呼叫的存取（如透過 seccomp 政策）。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 資安新聞 -->
+  <div class="section">
+    <div class="section-header">
+      <h2>📰 重大資安新聞動態</h2>
+      <span class="source-badge">Krebs on Security / MSRC</span>
+    </div>
+    <div class="news-list">
+
+      <div class="news-card">
+        <div class="news-meta">🗓 2026-12-15 ｜ Krebs on Security</div>
+        <div class="news-title">🤖 AI 攻擊工具 ARTEX 引爆技術債危機：自動化滲透橫掃美國企業</div>
+        <div class="news-summary">
+          FBI 發出警告，開源 AI 自動化滲透工具 ARTEX（及其衍生版本 CyberStrikeAI、Cairn）已引發大量企業資料洩露與系統停機事件。ARTEX 透過 LLM 代理自動鏈接多個低階設定錯誤、已知漏洞與洩露憑證，以達成管理員控制目標。工具操作門檻極低，僅需接入 LLM 供應商（尤其是中國 LLM 平台）即可使用。前 CISA 局長 Chris Krebs 指出，中國犯罪組織與國家行為者現在使用相同的操作架構，使溯源歸因變得困難。
+        </div>
+        <div class="news-tags">
+          <span class="tag">AI 攻擊</span>
+          <span class="tag">自動化滲透</span>
+          <span class="tag">FBI 警告</span>
+          <span class="tag">供應鏈風險</span>
+          <span class="tag">技術債</span>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-meta">🗓 2026-12-08 ｜ Krebs on Security</div>
+        <div class="news-title">📋 Microsoft 2026 年 12 月 Patch Tuesday：修補 1,300+ 漏洞，警示 Exchange Zero-Day</div>
+        <div class="news-summary">
+          Microsoft 2026 年最後一個 Patch Tuesday 修補超過 1,326 個漏洞，包含 105 個被評為「嚴重」等級的漏洞，為 Redmond 史上第二大補丁批次。同時警示攻擊者已在積極利用 CVE-2026-145693（Exchange OWA XSS 漏洞），攻擊者可讀取或代理受害者郵件帳號發送郵件。今年 Microsoft 累計已釋出超過 5,100 個安全修補，遠超過往，官方表示 AI 技術協助發現大量漏洞。
+        </div>
+        <div class="news-tags">
+          <span class="tag">Microsoft</span>
+          <span class="tag">Patch Tuesday</span>
+          <span class="tag">Exchange</span>
+          <span class="tag">Zero-Day</span>
+          <span class="tag">1300+ 漏洞</span>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-meta">🗓 2026-11-17 ｜ Krebs on Security</div>
+        <div class="news-title">🕵️ 供應鏈攻擊：Optimizely 被入侵，178 個頂級網站植入竊資惡意程式</div>
+        <div class="news-summary">
+          攻擊者入侵 A/B 測試平台 Optimizely，向 BBC、CNN、Equifax、Zoom 等 178 個主要網站的訪客投放惡意 JavaScript，全天重建惡意程式碼 26 次，植入可竊取支付卡資料、Cookie、截圖及劫持加密貨幣地址的多功能惡意程式，同時針對舊版 iOS 裝置投放零點擊漏洞利用鏈 DarkSword/Coruna。事件突顯 Content Security Policy (CSP) 的重要性，幾乎所有網站皆無適當的 CSP 保護。
+        </div>
+        <div class="news-tags">
+          <span class="tag">供應鏈攻擊</span>
+          <span class="tag">惡意 JavaScript</span>
+          <span class="tag">Optimizely</span>
+          <span class="tag">CSP</span>
+          <span class="tag">第三方風險</span>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-meta">🗓 2026-11-11 ｜ Krebs on Security</div>
+        <div class="news-title">🦠 勒索軟體集團 Qilin 曝光：近 3 個月攻擊 365 個組織，管理者身份遭追蹤</div>
+        <div class="news-summary">
+          Qilin 目前為全球最活躍的勒索軟體即服務 (RaaS) 聯盟計劃，過去三個月攻擊超過 365 個受害組織。Qilin 開放英語系聯盟並與 Scattered Spider、RansomHub 合作。研究人員透過 2022 年論壇申請記錄（RAMP 論壇已被 FBI 查扣）追蹤到管理者為居住在聖彼得堡的 36 歲男性，Telegram 帳號 Alexbigboss44。
+        </div>
+        <div class="news-tags">
+          <span class="tag">Qilin</span>
+          <span class="tag">勒索軟體</span>
+          <span class="tag">RaaS</span>
+          <span class="tag">Scattered Spider</span>
+          <span class="tag">威脅情報</span>
+        </div>
+      </div>
+
+      <div class="news-card">
+        <div class="news-meta">🗓 2026-11-02 ｜ Krebs on Security</div>
+        <div class="news-title">📺 Google 聯合業界拆除 XCPE 殭屍網路：130 萬台 Android TV 盒被轉為代理節點</div>
+        <div class="news-summary">
+          Google 聯合業界夥伴拆除由 Videostrong Technology Co.（中國）打造的 XCPE 殭屍網路，超過 130 萬台 Android TV 機上盒在開機首次啟動時即被植入惡意程式，悄悄出租使用者網路連線給多家住宅代理服務。同款惡意程式亦見於醫療設備、卡拉 OK 機與數位看板等 IoT 裝置。Google 透過法律行動撤除命令控制伺服器，並確認已補強 Android 開機程序安全性。
+        </div>
+        <div class="news-tags">
+          <span class="tag">殭屍網路</span>
+          <span class="tag">Android TV</span>
+          <span class="tag">IoT 安全</span>
+          <span class="tag">住宅代理</span>
+          <span class="tag">Google</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Microsoft MSRC 重點 -->
+  <div class="section">
+    <div class="section-header">
+      <h2>🪟 Microsoft 安全更新重點（2026-12 月）</h2>
+      <span class="source-badge">Microsoft MSRC</span>
+    </div>
+    <div class="vuln-list">
+      <div class="vuln-card high">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急 (Critical)</span>
+          <span class="cve-id">CVE-2026-105519</span>
+          <span class="vendor-tag">Microsoft Visual Studio 2017–2026 / Windows IIS</span>
+        </div>
+        <div class="vuln-title">Visual Studio / IIS 遠端程式碼執行漏洞</div>
+        <div class="vuln-desc">影響 Visual Studio 2017 v15.9、2019 v16.11、2022 v17.14、2026 v18.11/18.13 多個版本，均評為 Critical 遠端程式碼執行。</div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>立即更新至最新版本：VS 2026 → 18.13.1、VS 2022 → 17.14.47、VS 2019 → 16.11.65、VS 2017 → 15.9.87。</p>
+        </div>
+      </div>
+      <div class="vuln-card high">
+        <div class="vuln-top">
+          <span class="severity-badge critical">🔴 緊急 (Critical)</span>
+          <span class="cve-id">CVE-2026-139933</span>
+          <span class="vendor-tag">Microsoft Teams SDK (PyPI / NPM / NuGet)</span>
+        </div>
+        <div class="vuln-title">Microsoft Teams SDK 欺騙漏洞</div>
+        <div class="vuln-desc">影響 Teams SDK for Python (PyPI)、TypeScript/JavaScript (NPM)、.NET (NuGet)，評為 Critical Spoofing 漏洞。</div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>更新 Teams SDK 至 v2.2.2（所有語言平台均適用）。檢查應用程式依賴項目並更新套件版本。</p>
+        </div>
+      </div>
+      <div class="vuln-card medium">
+        <div class="vuln-top">
+          <span class="severity-badge high">🟡 重要 (Important)</span>
+          <span class="cve-id">CVE-2026-145712</span>
+          <span class="vendor-tag">Microsoft Windows 10/11 / Server 2019/2022/2025</span>
+        </div>
+        <div class="vuln-title">Windows 權限提升漏洞（影響多版本 Windows）</div>
+        <div class="vuln-desc">影響 Windows 10 (21H2–22H2)、Windows 11 (24H2–26H2)、Windows Server 2019/2022/2025 等所有現行支援版本，均含提權漏洞。</div>
+        <div class="remediation">
+          <div class="rem-title">🔧 修補建議</div>
+          <p>透過 Windows Update 安裝 2026 年 12 月累積更新（KB5135566、KB5134635、KB5134642、KB5134640 等對應版本）。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<footer>
+  <div class="sources">
+    📡 <strong>資料來源：</strong>
+    <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank">CISA KEV Catalog</a> ·
+    <a href="https://krebsonsecurity.com" target="_blank">Krebs on Security</a> ·
+    <a href="https://msrc.microsoft.com/update-guide/" target="_blank">Microsoft Security Response Center</a> ·
+    <a href="https://www.bleepingcomputer.com/news/security/" target="_blank">BleepingComputer</a> ·
+    <a href="https://thehackernews.com" target="_blank">The Hacker News</a>
+  </div>
+  <div>🕐 報告生成時間：2026-12-16T09:24:00 UTC+8 ｜ 本報告由資安情報中心自動生成，僅供參考，詳細技術細節請參閱原始來源。</div>
+</footer>
+
+</body>
+</html>

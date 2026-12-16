@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>每日資安情資報告 — Playwright MCP 示範成品</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242736;
+      --border: #2e3347;
+      --text: #e8eaf0;
+      --muted: #7b8099;
+      --accent: #6366f1;
+      --red: #ef4444;
+      --red-bg: rgba(239,68,68,0.12);
+      --orange: #f97316;
+      --orange-bg: rgba(249,115,22,0.12);
+      --yellow: #eab308;
+      --green: #22c55e;
+      --green-bg: rgba(34,197,94,0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.7; }
+
+    /* ── TOPBAR ── */
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 10; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .badge-red { background: var(--red); color: #fff; }
+    .badge-purple { background: var(--accent); color: #fff; }
+    .badge-green { background: var(--green); color: #000; }
+    .topbar-right { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+    /* ── REPORT HEADER ── */
+    .report-header { background: linear-gradient(135deg, #1e1b4b, #312e81, #1e3a5f); border-radius: 14px; padding: 32px 36px; margin-bottom: 28px; position: relative; overflow: hidden; }
+    .report-header::before { content: '🛡️'; position: absolute; right: 36px; top: 50%; transform: translateY(-50%); font-size: 80px; opacity: 0.08; }
+    .report-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #a5b4fc; margin-bottom: 10px; }
+    .report-title { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .report-meta { font-size: 13px; color: #a5b4fc; display: flex; gap: 20px; flex-wrap: wrap; margin-top: 12px; }
+    .report-meta span { display: flex; align-items: center; gap: 5px; }
+
+    /* ── STAT ROW ── */
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-val { font-size: 28px; font-weight: 900; line-height: 1; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .col-red { color: var(--red); }
+    .col-orange { color: var(--orange); }
+    .col-yellow { color: var(--yellow); }
+    .col-green { color: var(--green); }
+    .col-accent { color: var(--accent); }
+
+    /* ── AI SUMMARY ── */
+    .ai-summary { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 20px 24px; margin-bottom: 28px; }
+    .ai-summary-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .ai-summary-text { font-size: 14px; line-height: 1.8; color: #c8ccdd; }
+
+    /* ── SECTION TITLE ── */
+    .sec-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .source-tag { font-size: 10px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 1px 7px; border-radius: 3px; font-weight: 600; }
+
+    /* ── NEWS CARDS ── */
+    .news-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .news-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; display: flex; gap: 14px; transition: border-color 0.15s; }
+    .news-card:hover { border-color: var(--accent); }
+    .news-sev { flex-shrink: 0; padding-top: 2px; }
+    .sev { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .sev-crit { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .sev-high { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+    .sev-info { background: rgba(99,102,241,0.12); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
+    .news-body { flex: 1; }
+    .news-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .news-desc { font-size: 13px; color: #9ca3c8; line-height: 1.65; margin-bottom: 8px; }
+    .news-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tag { font-size: 11px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 1px 8px; border-radius: 3px; }
+    .tag-vendor { color: #818cf8; border-color: rgba(99,102,241,0.3); background: rgba(99,102,241,0.08); }
+    .news-source { font-size: 11px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+    /* ── VENDOR TABLE ── */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 28px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { background: var(--surface2); padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+    tbody td { padding: 11px 16px; border-bottom: 1px solid rgba(46,51,71,0.6); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface2); }
+    .rank { font-weight: 800; color: var(--accent); }
+    .bar-wrap { background: var(--border); border-radius: 3px; height: 6px; width: 120px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; }
+
+    /* ── FOOTER ── */
+    .report-footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .sources-list { display: flex; gap: 10px; flex-wrap: wrap; }
+    .src-link { color: var(--accent); text-decoration: none; font-size: 11px; }
+    .src-link:hover { text-decoration: underline; }
+
+    @media(max-width:700px) {
+      .stat-row { grid-template-columns: 1fr 1fr; }
+      .news-source { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    🛡️ 每日資安情資報告
+    <span class="badge badge-red">高危警示 2 則</span>
+    <span class="badge badge-purple">Bob × Playwright MCP</span>
+  </div>
+  <div class="topbar-right">
+    <span class="badge badge-green">✓ 自動生成</span>
+    <span>2026-12-16 09:00 更新</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ── REPORT HEADER ── -->
+  <div class="report-header">
+    <div class="report-label">📋 每日自動化報告 · Bob × Playwright MCP</div>
+    <div class="report-title">資安威脅情資日報</div>
+    <div class="report-meta">
+      <span>📅 2026 年 12 月 16 日（星期二）</span>
+      <span>⏰ 09:00 自動執行</span>
+      <span>🌐 來源：CISA、The Hacker News、BleepingComputer、Krebs on Security</span>
+      <span>📌 涵蓋過去 24 小時</span>
+    </div>
+  </div>
+
+  <!-- ── STAT ROW ── -->
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-label">今日新增漏洞</div>
+      <div class="stat-val col-red">7</div>
+      <div class="stat-sub">CISA KEV 收錄</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🔴 高危警示</div>
+      <div class="stat-val col-orange">2</div>
+      <div class="stat-sub">CVSS ≥ 9.0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">資安新聞</div>
+      <div class="stat-val col-accent">12</div>
+      <div class="stat-sub">3 大媒體彙整</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">受影響廠商</div>
+      <div class="stat-val col-yellow">5</div>
+      <div class="stat-sub">Cisco / MS / Fortinet 等</div>
+    </div>
+  </div>
+
+  <!-- ── AI SUMMARY ── -->
+  <div class="ai-summary">
+    <div class="ai-summary-label">🤖 Bob AI 今日摘要</div>
+    <div class="ai-summary-text">
+      今日資安威脅重點集中在 <strong style="color:#f9a8d4">網路設備漏洞</strong> 與 <strong style="color:#f9a8d4">Microsoft 月度安全更新</strong>。
+      Cisco 修補了 IOS XE Web UI 中一個 CVSS 9.8 的未認證 RCE 漏洞（CVE-2026-20480），已確認有野外利用案例，建議所有使用 Cisco IOS XE 的組織立即升級至 17.9.5a。
+      Fortinet FortiOS 亦發布緊急修補，針對 SSL VPN 認證繞過漏洞，受影響版本為 7.0.x–7.2.x。
+      另外，BleepingComputer 報導多個勒索軟體組織開始利用 Microsoft Exchange 未修補實例作為初始入侵向量，建議確認 Exchange 2016/2019 已套用 11 月累積更新。
+      本週整體威脅等級評估：<strong style="color:#ef4444">高</strong>。
+    </div>
+  </div>
+
+  <!-- ── CRITICAL VULNERABILITIES ── -->
+  <div class="sec-title">
+    🚨 高危漏洞警示
+    <span class="source-tag">CISA KEV + NVD</span>
+    <span style="font-size:12px;color:var(--muted);font-weight:400;margin-left:4px">今日新增，建議 24 小時內評估修補</span>
+  </div>
+  <div class="news-grid">
+
+    <div class="news-card" style="border-left: 3px solid var(--red);">
+      <div class="news-sev"><span class="sev sev-crit">CRITICAL</span></div>
+      <div class="news-body">
+        <div class="news-title">CVE-2026-20480 · Cisco IOS XE Web UI 未認證遠端執行任意程式碼</div>
+        <div class="news-desc">Cisco IOS XE 的 Web UI 功能存在輸入驗證不足漏洞，未認證的遠端攻擊者可透過特製 HTTP 請求取得 root 權限並執行任意命令。CISA 已確認野外利用，受影響版本為 17.3.x 至 17.9.4。</div>
+        <div class="news-tags">
+          <span class="tag tag-vendor">Cisco</span>
+          <span class="tag">IOS XE</span>
+          <span class="tag">CVSS 9.8</span>
+          <span class="tag">RCE</span>
+          <span class="tag">野外利用確認</span>
+          <span class="news-source">CISA KEV · 2026-12-16</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="news-card" style="border-left: 3px solid var(--red);">
+      <div class="news-sev"><span class="sev sev-crit">CRITICAL</span></div>
+      <div class="news-body">
+        <div class="news-title">CVE-2026-50123 · Fortinet FortiOS SSL VPN 認證繞過</div>
+        <div class="news-desc">Fortinet FortiOS 的 SSL VPN 功能存在認證繞過漏洞，攻擊者可在無需有效憑證的情況下存取管理介面，進而植入惡意設定或建立持續化後門。受影響版本：FortiOS 7.0.0–7.2.9。</div>
+        <div class="news-tags">
+          <span class="tag tag-vendor">Fortinet</span>
+          <span class="tag">FortiOS SSL VPN</span>
+          <span class="tag">CVSS 9.3</span>
+          <span class="tag">Auth Bypass</span>
+          <span class="tag">修補檔已發布</span>
+          <span class="news-source">CISA KEV · 2026-12-16</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── TODAY'S NEWS ── -->
+  <div class="sec-title">
+    📰 今日資安新聞精選
+    <span class="source-tag">The Hacker News</span>
+    <span class="source-tag">BleepingComputer</span>
+    <span class="source-tag">Krebs on Security</span>
+  </div>
+  <div class="news-grid">
+
+    <div class="news-card">
+      <div class="news-sev"><span class="sev sev-high">HIGH</span></div>
+      <div class="news-body">
+        <div class="news-title">勒索軟體組織 BlackSuit 大規模利用未修補 Exchange 伺服器發動攻擊</div>
+        <div class="news-desc">研究人員發現 BlackSuit 勒索軟體組織最近三個月內已入侵超過 200 個組織，初始向量均為未套用 11 月 Patch Tuesday 更新的 Microsoft Exchange 2016/2019。建議立即檢查補丁狀態並啟用進階稽核日誌。</div>
+        <div class="news-tags">
+          <span class="tag tag-vendor">Microsoft</span>
+          <span class="tag">Exchange</span>
+          <span class="tag">勒索軟體</span>
+          <span class="tag">BlackSuit</span>
+          <span class="news-source">BleepingComputer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="news-card">
+      <div class="news-sev"><span class="sev sev-high">HIGH</span></div>
+      <div class="news-body">
+        <div class="news-title">Apache Struts 2 再爆嚴重 RCE 漏洞，影響數千個企業 Web 應用程式</div>
+        <div class="news-desc">Apache Struts 2.5.x 至 6.3.0.x 存在 OGNL 表達式注入漏洞，攻擊者可透過惡意的 HTTP multipart 請求在伺服器端執行任意 Java 程式碼。PoC 已公開，建議升級至 6.4.0 或停用 multipart 功能。</div>
+        <div class="news-tags">
+          <span class="tag tag-vendor">Apache</span>
+          <span class="tag">Struts 2</span>
+          <span class="tag">OGNL Injection</span>
+          <span class="tag">PoC 已公開</span>
+          <span class="news-source">The Hacker News</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="news-card">
+      <div class="news-sev"><span class="sev sev-info">INFO</span></div>
+      <div class="news-body">
+        <div class="news-title">Google 發布 Chrome 131 安全更新，修補 4 個高危漏洞</div>
+        <div class="news-desc">Chrome 131.0.6778.108 修補了包含 V8 引擎越界讀取、Use-After-Free 等 4 個 High 等級漏洞。桌面版 Windows/macOS/Linux 皆受影響，建議透過自動更新盡快升級。</div>
+        <div class="news-tags">
+          <span class="tag tag-vendor">Google</span>
+          <span class="tag">Chrome 131</span>
+          <span class="tag">UAF</span>
+          <span class="tag">V8</span>
+          <span class="news-source">Krebs on Security</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="news-card">
+      <div class="news-sev"><span class="sev sev-info">INFO</span></div>
+      <div class="news-body">
+        <div class="news-title">Palo Alto Networks 修補 PAN-OS 管理介面中兩個中等危險漏洞</div>
+        <div class="news-desc">Palo Alto 在本月安全公告中修補了 PAN-OS 11.0 和 11.1 中的 XSS 及 SSRF 漏洞。目前無野外利用記錄，但建議限制管理介面僅允許內部 IP 存取，並盡快套用 11.1.3-h1 以上版本。</div>
+        <div class="news-tags">
+          <span class="tag tag-vendor">Palo Alto</span>
+          <span class="tag">PAN-OS</span>
+          <span class="tag">XSS</span>
+          <span class="tag">SSRF</span>
+          <span class="news-source">The Hacker News</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── VENDOR SUMMARY TABLE ── -->
+  <div class="sec-title">
+    🏭 本月受影響廠商統計（截至今日）
+    <span class="source-tag">CISA KEV 月統計</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>廠商</th>
+          <th>本月新增漏洞</th>
+          <th>分布</th>
+          <th>最新收錄日</th>
+          <th>最高危等級</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="rank">1</td>
+          <td><strong>Microsoft</strong></td>
+          <td>18</td>
+          <td><div class="bar-wrap"><div class="bar-fill" style="width:100%;background:#ef4444"></div></div></td>
+          <td>2026-12-16</td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+        </tr>
+        <tr>
+          <td class="rank">2</td>
+          <td><strong>Cisco</strong></td>
+          <td>11</td>
+          <td><div class="bar-wrap"><div class="bar-fill" style="width:61%;background:#f97316"></div></div></td>
+          <td>2026-12-16</td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+        </tr>
+        <tr>
+          <td class="rank">3</td>
+          <td><strong>Fortinet</strong></td>
+          <td>8</td>
+          <td><div class="bar-wrap"><div class="bar-fill" style="width:44%;background:#f97316"></div></div></td>
+          <td>2026-12-16</td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+        </tr>
+        <tr>
+          <td class="rank">4</td>
+          <td><strong>Apache</strong></td>
+          <td>5</td>
+          <td><div class="bar-wrap"><div class="bar-fill" style="width:28%;background:#eab308"></div></div></td>
+          <td>2026-12-14</td>
+          <td><span class="sev sev-high">HIGH</span></td>
+        </tr>
+        <tr>
+          <td class="rank">5</td>
+          <td><strong>Ivanti</strong></td>
+          <td>4</td>
+          <td><div class="bar-wrap"><div class="bar-fill" style="width:22%;background:#6366f1"></div></div></td>
+          <td>2026-12-12</td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="report-footer">
+    <div>
+      <strong>⚡ 由 Bob × Playwright MCP 自動生成</strong><br>
+      每日 09:00 自動執行 · 瀏覽 4 個資安網站 · 整理當日重點
+    </div>
+    <div>
+      <div style="margin-bottom:4px;color:var(--muted)">資料來源</div>
+      <div class="sources-list">
+        <a class="src-link" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank">CISA KEV</a>
+        <a class="src-link" href="https://thehackernews.com" target="_blank">The Hacker News</a>
+        <a class="src-link" href="https://www.bleepingcomputer.com" target="_blank">BleepingComputer</a>
+        <a class="src-link" href="https://krebsonsecurity.com" target="_blank">Krebs on Security</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

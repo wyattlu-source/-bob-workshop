@@ -406,7 +406,7 @@
   </div>
   <div class="nav-group">
     <div class="nav-group-title">🚀 進階模組</div>
-    <button class="nav-item" onclick="go(9)"><span class="nav-num">★</span>股票即時查詢系統</button>
+    <button class="nav-item" onclick="go(9)"><span class="nav-num">★</span>每日資安情資報告</button>
   </div>
 
   <div class="sidebar-footer">Bob × Playwright MCP 工作坊教材</div>
@@ -1178,66 +1178,68 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
   </div>
 </div>
 
-<!-- ===== 9: 進階模組：台灣股票系統 ===== -->
+<!-- ===== 9: 進階模組：每日資安情資報告 ===== -->
 <div class="section" id="s9">
-  <div class="hero" style="background:linear-gradient(135deg,#059669,#0d9488,#2563eb)">
+  <div class="hero" style="background:linear-gradient(135deg,#1e1b4b,#4c1d95,#be185d)">
     <div class="hero-label">🚀 進階模組</div>
-    <h1>台灣股票<br><em style="color:#a7f3d0">即時動態查詢系統</em></h1>
-    <p>整合 TWSE 官方 API + ECharts 互動圖表，純 HTML/JS 實作，完全不需要後端伺服器或 Python。由 Bob × Playwright MCP 一個 Prompt 生成。</p>
+    <h1>每日資安情資<br><em style="color:#f9a8d4">智慧助理</em></h1>
+    <p>用 Playwright MCP 讓 Bob 瀏覽 CISA、The Hacker News、BleepingComputer 等資安網站，彙整當日重點漏洞與新聞，產生一份 HTML 報告，或隨時用自然語言查詢最新資安威脅。</p>
     <div class="hero-stats">
-      <div class="hero-stat"><div class="hero-stat-dot" style="background:#a7f3d0"></div><span><strong>TWSE 官方 API</strong> 即時報價</span></div>
-      <div class="hero-stat"><div class="hero-stat-dot" style="background:#fde68a"></div><span><strong>ECharts</strong> 互動折線圖</span></div>
-      <div class="hero-stat"><div class="hero-stat-dot" style="background:#c4b5fd"></div><span><strong>自動排程</strong> 定時刷新</span></div>
+      <div class="hero-stat"><div class="hero-stat-dot" style="background:#f9a8d4"></div><span><strong>瀏覽網頁</strong> Playwright MCP 爬取</span></div>
+      <div class="hero-stat"><div class="hero-stat-dot" style="background:#fde68a"></div><span><strong>AI 彙整</strong> 重點摘要 + 威脅等級</span></div>
+      <div class="hero-stat"><div class="hero-stat-dot" style="background:#c4b5fd"></div><span><strong>專屬 Mode</strong> 一句話觸發報告</span></div>
     </div>
   </div>
 
   <div class="sec-header">
-    <div class="sec-label">🎬 成品展示</div>
-    <h2>先看成品，再學怎麼做</h2>
-    <p>打開 <code>output/stock-demo.html</code>，即可看到完整可用的股票查詢系統。以下是讓 Bob 生成這個系統的完整 Prompt。</p>
+    <div class="sec-label">🎯 本節目標</div>
+    <h2>用一個 Prompt，讓 Bob 幫你看今天的資安新聞</h2>
+    <p>完成這個練習後，你會有一份 <strong>由 Bob 自動生成的當日資安情資 HTML 報告</strong>，存在你的 <code>output/</code> 資料夾裡，可以直接用瀏覽器開啟閱讀。</p>
   </div>
 
   <div class="alert alert-success">
-    <span class="alert-icon">✅</span>
-    <div><strong>技術確認：</strong>TWSE mis.twse.com.tw 即時 API 與月報 API 均可正常呼叫，資料完整，支援所有上市股票代號。</div>
+    <span class="alert-icon">💡</span>
+    <div><strong>為什麼需要這個？</strong>AI 的訓練資料有截止日期，<strong>昨天剛爆出的 Cisco 零日漏洞，AI 不會知道</strong>。透過 Playwright MCP，Bob 可以在你的電腦上「真的打開瀏覽器」，去讀今天的新聞，然後整理給你——這正是 MCP 最有價值的應用場景。</div>
   </div>
 
   <!-- Demo Prompt -->
-  <div class="setup-step" style="border-color:#6ee7b7">
-    <div class="setup-step-header" style="background:#f0fdf4">
-      <div class="setup-step-num" style="background:var(--green)">★</div>
-      <div class="setup-step-title">一個 Prompt 生成完整股票查詢系統</div>
+  <div class="setup-step" style="border-color:#f9a8d4">
+    <div class="setup-step-header" style="background:#fdf2f8">
+      <div class="setup-step-num" style="background:#be185d">★</div>
+      <div class="setup-step-title">把以下 Prompt 貼入 Bob，直接執行看結果</div>
     </div>
     <div class="setup-step-body">
-      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">將以下 Prompt 貼入 Bob，它會直接生成完整的 HTML 應用程式，存到 output/ 資料夾，可立即在瀏覽器開啟使用。</p>
-      <div class="prompt-box" style="border-left-color:var(--green);background:linear-gradient(135deg,#f0fdf4,#dcfce7)">
-        <div class="prompt-label" style="color:var(--green)">🚀 進階示範 Prompt（完整可執行）</div>
-        <p id="p-stock">請幫我建立一個台灣股票即時查詢系統，儲存為 output/stock-query.html，要求如下：<br><br>
-【功能需求】<br>
-1. 使用者可輸入股票代號（如 2330、0050、2317），按下查詢或按 Enter 執行<br>
-2. 提供熱門股票快速選取按鈕（至少 6 個：台積電、鴻海、元大台灣50、聯發科、台達電、台塑化）<br>
-3. 顯示即時報價資訊：股票名稱、現價、漲跌金額、漲跌幅%、今日高低點、成交量、開盤價<br>
-4. 顯示近 1 個月日線走勢圖（ECharts 互動折線圖，含成交量柱狀圖）<br>
-5. 顯示最近 12 個交易日資料表格（含日期、開高低收、漲跌、成交量）<br>
-6. 自動更新選項：30秒/60秒/5分鐘/關閉，使用 setInterval 實作<br><br>
-【API 規格】<br>
-即時報價 API（上市）：https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_{代號}.tw<br>
-即時報價 API（上櫃）：https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=otc_{代號}.tw<br>
-回傳 JSON 中 msgArray[0] 包含：z=現價, y=昨收, h=最高, l=最低, v=成交量, o=開盤, n=股名, c=代號, %=時間<br>
-若 z 欄位為 "-" 表示無此股票，需 fallback 到上櫃再查一次<br><br>
-歷史月報 API：https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date={YYYYMM}01&stockNo={代號}&response=json<br>
-回傳 data 陣列，每筆依序為：[日期(民國), 成交股數, 成交金額, 開盤, 最高, 最低, 收盤, 漲跌, 筆數]<br>
-日期格式為民國 "115/12/16"，轉西元需 +1911<br><br>
-【技術規格】<br>
-- 純 HTML + CSS + JavaScript，不使用任何後端<br>
-- ECharts 從 CDN 載入：https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js<br>
-- 白色明亮介面風格，響應式設計（手機可用）<br>
-- 錯誤處理：無效代號顯示友善錯誤訊息，API 超時顯示重試提示<br>
-- 漲跌用顏色區分：漲為紅色、跌為綠色（台灣股市慣例）<br>
-- 顯示目前時間（即時時鐘）<br><br>
-完成後告訴我檔案路徑，並簡單說明系統架構。</p>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">複製下面的 Prompt，貼入 Bob 聊天視窗送出。Bob 會打開瀏覽器逛資安網站、整理重點，產生一份 HTML 報告存到 <code>output/</code> 資料夾，整個過程約 2–3 分鐘。</p>
+      <div class="prompt-box" style="border-left-color:#be185d;background:linear-gradient(135deg,#fdf2f8,#fce7f3)">
+        <div class="prompt-label" style="color:#be185d">🚀 每日資安情資報告 Prompt（完整可執行）</div>
+        <p id="p-sec">請用 Playwright MCP 完成今日資安情資自動化收集任務，產生報告存為 output/security-report-{今天日期YYYYMMDD}.html。<br><br>
+【第一步：收集 CISA 最新漏洞警示】<br>
+前往 https://www.cisa.gov/known-exploited-vulnerabilities-catalog<br>
+擷取今日（或最近 3 天內）新增的漏洞記錄，包含：CVE 編號、受影響廠商、產品名稱、漏洞描述、收錄日期<br>
+若當日無新增，記錄「今日無新增 KEV 漏洞」<br><br>
+【第二步：收集 The Hacker News 頭條】<br>
+前往 https://thehackernews.com<br>
+擷取首頁前 5 篇文章的標題、摘要（前 2 句）、發布時間、文章連結<br>
+只取資安相關內容（漏洞、攻擊事件、修補公告）<br><br>
+【第三步：收集 BleepingComputer 重要新聞】<br>
+前往 https://www.bleepingcomputer.com/news/security/<br>
+擷取今日資安版塊前 5 篇文章的標題、摘要、時間、連結<br><br>
+【第四步：AI 整理與分析】<br>
+根據以上收集的資料：<br>
+1. 寫一段 150 字以內的「今日資安威脅摘要」（繁體中文）<br>
+2. 列出今日最需要關注的 Top 3 威脅，每項說明「受影響對象」和「建議行動」<br>
+3. 整體威脅等級評估：低 / 中 / 高 / 緊急（附理由一句話）<br><br>
+【第五步：產生 HTML 報告】<br>
+將以上所有資料整合成 output/security-report-{YYYYMMDD}.html，報告格式：<br>
+- 深色主題介面（#0f1117 背景）<br>
+- 標題列顯示日期與「由 Bob × Playwright MCP 自動生成」<br>
+- AI 摘要區塊（放最上方，讓人一眼看到重點）<br>
+- CISA 漏洞警示卡片（每筆含嚴重性色標）<br>
+- 今日資安新聞列表（含可點擊原文連結）<br>
+- 頁尾顯示資料來源網址與生成時間<br><br>
+完成後告訴我報告的檔案路徑，並說明今日整體威脅等級。</p>
         <div class="prompt-actions">
-          <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-stock')">📋 複製 Prompt</button>
+          <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-sec')">📋 複製 Prompt</button>
         </div>
       </div>
     </div>
@@ -1247,53 +1249,60 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
 
   <div class="sec-header">
     <div class="sec-label">🧩 核心概念解析</div>
-    <h2>這個系統怎麼運作？</h2>
+    <h2>為什麼用「爬網頁」而不是「呼叫 API」？</h2>
   </div>
 
   <div class="card-grid">
-    <div class="card" style="border-color:#6ee7b7">
-      <div class="card-icon" style="background:#d1fae5">📡</div>
-      <h3>即時 API（mis.twse.com.tw）</h3>
-      <p>TWSE 官方開放的即時報價 WebSocket/REST API，每筆回應包含：現價、開高低、成交量、股票名稱。在交易時間每幾秒更新一次。</p>
+    <div class="card" style="border-color:#fda4af">
+      <div class="card-icon" style="background:#ffe4e6">🧠</div>
+      <h3>AI 知識有截止日</h3>
+      <p>ChatGPT 或 Bob 的訓練資料有知識截止日。<strong>昨天剛爆出的 Cisco 零日漏洞，AI 訓練資料裡不會有</strong>。用「爬網頁」才能讀到今天最新的內容。</p>
     </div>
     <div class="card" style="border-color:#a5b4fc">
-      <div class="card-icon" style="background:var(--accent-light)">📊</div>
-      <h3>歷史月報 API（twse.com.tw）</h3>
-      <p>TWSE 提供的每月交易資料，包含每個交易日的完整 OHLCV（開高低收量），可用來畫日線圖。需傳入年月（YYYYMM）和股票代號。</p>
+      <div class="card-icon" style="background:var(--accent-light)">🌐</div>
+      <h3>Playwright MCP 能「真的瀏覽」</h3>
+      <p>Playwright MCP 讓 Bob 在你的電腦上控制真實瀏覽器：<strong>打開網頁 → 讀取內容 → 截圖 → 關閉</strong>，就像你自己在看，只是換成 AI 來做並彙整給你。</p>
     </div>
     <div class="card" style="border-color:#fcd34d">
-      <div class="card-icon" style="background:#fef3c7">⏱️</div>
-      <h3>setInterval 自動更新</h3>
-      <p>JavaScript 的 <code>setInterval(fn, ms)</code> 是最簡單的排程機制。每隔指定毫秒執行一次 API 呼叫，更新報價數字，不需要 APScheduler 或 node-cron。</p>
+      <div class="card-icon" style="background:#fef3c7">📰</div>
+      <h3>為什麼不用 RSS / API？</h3>
+      <p>許多資安網站沒有開放 API，或 API 有速率限制、需要付費。網頁永遠是最新、最完整的資料來源，Playwright MCP 讓你不受限制地取用任何公開網頁。</p>
     </div>
-    <div class="card" style="border-color:#fca5a5">
-      <div class="card-icon" style="background:#fee2e2">🛡️</div>
-      <h3>上市/上櫃 Fallback</h3>
-      <p>台灣股票分上市（TSE）和上櫃（OTC/TPEX）。系統先查上市 API，若 <code>z === "-"</code>（無報價）則改查上櫃 API，確保所有股票都能查到。</p>
+    <div class="card" style="border-color:#6ee7b7">
+      <div class="card-icon" style="background:#d1fae5">⏰</div>
+      <h3>專屬 Mode 的價值</h3>
+      <p>建立好 Security Intel Mode 後，每次只需切換 Mode 說一句「<strong>today report</strong>」，Bob 就會自動爬網站、整理重點、產生報告，不需要重複貼長串 Prompt。</p>
     </div>
   </div>
 
   <hr class="divider">
 
   <div class="sec-header">
-    <div class="sec-label">🔧 進階 Prompt 變化</div>
-    <h2>延伸應用 Prompt</h2>
+    <div class="sec-label">🔧 延伸應用 Prompt</div>
+    <h2>讓報告更進化</h2>
   </div>
 
   <div class="setup-step">
     <div class="setup-step-header">
       <div class="setup-step-num" style="background:#0d9488">A</div>
-      <div class="setup-step-title">加入多股比較功能</div>
+      <div class="setup-step-title">聚焦特定廠商：只收集與公司產品相關的資安新聞</div>
     </div>
     <div class="setup-step-body">
       <div class="prompt-box">
-        <div class="prompt-label">📋 進階 Prompt A</div>
-        <p id="psa">請在剛才生成的 output/stock-query.html 基礎上，加入「多股比較」功能：<br><br>
-1. 允許使用者同時輸入最多 3 個股票代號（如 2330, 2317, 0050）<br>
-2. 在同一張折線圖上顯示 3 支股票的收盤價走勢（3條不同顏色的線）<br>
-3. 以「百分比漲跌」為 Y 軸（以查詢起始日為基準 100%），方便比較相對漲跌<br>
-4. 圖例顯示每支股票的代號和名稱<br>
-5. 更新為 output/stock-compare.html</p>
+        <div class="prompt-label">📋 進階 Prompt A — 廠商聚焦版</div>
+        <p id="psa">請用 Playwright MCP 收集今日資安情資，只聚焦在以下我們公司使用的產品：<br><br>
+目標廠商清單：Cisco、Fortinet、Microsoft、VMware<br><br>
+【第一步：CISA KEV 漏洞過濾】<br>
+前往 https://www.cisa.gov/known-exploited-vulnerabilities-catalog<br>
+只擷取上述廠商的最新漏洞（近 7 天內新增）<br><br>
+【第二步：The Hacker News 關鍵字搜尋】<br>
+前往 https://thehackernews.com<br>
+搜尋包含 "Cisco" 或 "Fortinet" 或 "Microsoft" 或 "VMware" 的文章（近 3 天）<br>
+擷取標題、摘要、連結、時間<br><br>
+【第三步：產生聚焦報告】<br>
+生成 output/security-focused-{YYYYMMDD}.html，格式與每日報告相同，但只包含上述廠商相關內容<br>
+若某廠商當日無新聞，顯示「✅ 今日無已知新威脅」<br><br>
+完成後告訴我哪些廠商今日有新威脅需要關注。</p>
         <div class="prompt-actions"><button class="btn btn-primary copy-btn" onclick="copyEl(this,'psa')">📋 複製</button></div>
       </div>
     </div>
@@ -1302,20 +1311,28 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
   <div class="setup-step">
     <div class="setup-step-header">
       <div class="setup-step-num" style="background:#0d9488">B</div>
-      <div class="setup-step-title">加入 Playwright MCP 自動截圖存底</div>
+      <div class="setup-step-title">產生每週資安週報（彙整一週重點）</div>
     </div>
     <div class="setup-step-body">
       <div class="prompt-box">
-        <div class="prompt-label">📋 進階 Prompt B</div>
-        <p id="psb">請用 Playwright MCP 執行以下股票資料擷取任務：<br><br>
-1. 打開瀏覽器，前往 output/stock-demo.html（使用 file:// 路徑）<br>
-   路徑格式：file:///（工作區絕對路徑）/output/stock-demo.html<br>
-2. 等待頁面載入完成（等待 3 秒讓 API 資料填入）<br>
-3. 截取完整頁面截圖，存到 screenshots/stock-2330.png<br>
-4. 對股票輸入框輸入「0050」，點擊查詢按鈕<br>
-5. 等待 3 秒後再截圖，存到 screenshots/stock-0050.png<br>
-6. 關閉瀏覽器<br>
-7. 告訴我兩張截圖的路徑</p>
+        <div class="prompt-label">📋 進階 Prompt B — 每週彙整版</div>
+        <p id="psb">請用 Playwright MCP 製作本週（{本週一日期} 至 {今天日期}）資安威脅週報：<br><br>
+【第一步：收集本週 CISA KEV 新增漏洞】<br>
+前往 https://www.cisa.gov/known-exploited-vulnerabilities-catalog<br>
+篩選本週（近 7 天）新增的所有漏洞記錄<br><br>
+【第二步：收集 BleepingComputer 本週重大事件】<br>
+前往 https://www.bleepingcomputer.com/news/security/<br>
+收集本週標題含有 "critical"、"exploit"、"ransomware"、"zero-day" 的文章（最多 10 篇）<br><br>
+【第三步：收集 Krebs on Security 本週文章】<br>
+前往 https://krebsonsecurity.com<br>
+擷取本週所有文章（標題 + 摘要第一段 + 連結）<br><br>
+【第四步：AI 週報彙整】<br>
+1. 本週最重要的 5 個資安事件（附原因說明）<br>
+2. 本週受影響最多的廠商 Top 3<br>
+3. 下週需要持續關注的威脅趨勢<br>
+4. 給 IT 團隊的本週行動建議（3 點）<br><br>
+產生 output/security-weekly-{本週一YYYYMMDD}.html（深色主題，適合分享給主管）<br>
+完成後說明本週整體資安態勢。</p>
         <div class="prompt-actions"><button class="btn btn-primary copy-btn" onclick="copyEl(this,'psb')">📋 複製</button></div>
       </div>
     </div>
@@ -1324,28 +1341,21 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
   <div class="setup-step">
     <div class="setup-step-header">
       <div class="setup-step-num" style="background:#0d9488">C</div>
-      <div class="setup-step-title">產生每日股市摘要報告</div>
+      <div class="setup-step-title">截圖存檔 + 自動截圖報告當日儀表板</div>
     </div>
     <div class="setup-step-body">
       <div class="prompt-box">
-        <div class="prompt-label">📋 進階 Prompt C（完整自動化）</div>
-        <p id="psc">請用 Playwright MCP 完成以下自動化股票分析任務：<br><br>
-【第一步：擷取即時股價】<br>
-呼叫以下 API，取得 5 支股票的即時報價：<br>
-- 2330（台積電）：https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw<br>
-- 2317（鴻海）：https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2317.tw<br>
-- 0050（元大台灣50）：https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_0050.tw<br>
-- 2454（聯發科）：https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2454.tw<br>
-- 2308（台達電）：https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2308.tw<br><br>
-【第二步：分析資料】<br>
-整理每支股票的：名稱、現價、漲跌幅%、成交量<br>
-找出今日漲幅最大和跌幅最大的股票<br><br>
-【第三步：生成摘要報告】<br>
-生成 output/stock-daily-report.html，包含：<br>
-- 今日日期與更新時間<br>
-- 5 支股票資料表格（漲用紅色、跌用綠色標示）<br>
-- 一段 AI 生成的今日股市簡評（約 100 字）<br><br>
-完成後列出所有輸出檔案路徑。</p>
+        <div class="prompt-label">📋 進階 Prompt C — Playwright 截圖存檔</div>
+        <p id="psc">請用 Playwright MCP 完成以下截圖存檔任務：<br><br>
+1. 打開瀏覽器，前往 output/security-news-demo.html（使用 file:// 路徑）<br>
+   路徑格式：file:///（工作區絕對路徑）/output/security-news-demo.html<br>
+2. 等待頁面完全載入（2 秒）<br>
+3. 截取完整頁面截圖，存到 screenshots/security-report-{YYYYMMDD}.png<br>
+4. 再打開瀏覽器，前往 https://www.cisa.gov/known-exploited-vulnerabilities-catalog<br>
+5. 等待頁面載入（3 秒）<br>
+6. 截取首屏截圖，存到 screenshots/cisa-kev-{YYYYMMDD}.png<br>
+7. 關閉瀏覽器<br>
+8. 告訴我兩張截圖的完整路徑，以及 CISA 頁面上今日是否有新增漏洞的文字描述</p>
         <div class="prompt-actions"><button class="btn btn-primary copy-btn" onclick="copyEl(this,'psc')">📋 複製</button></div>
       </div>
     </div>
@@ -1354,50 +1364,236 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
   <hr class="divider">
 
   <div class="sec-header">
-    <div class="sec-label">📋 API 快速參考</div>
-    <h2>TWSE API 文件</h2>
+    <div class="sec-label">📋 推薦資安資訊來源</div>
+    <h2>適合每日爬取的資安網站</h2>
   </div>
 
   <div class="card">
-    <h3>即時報價 API</h3>
+    <h3>Playwright MCP 可直接瀏覽這些公開網站</h3>
     <div class="code-block">
-      <div class="code-header"><span class="code-lang">即時報價 · 上市股票</span><button class="copy-btn" onclick="copyCode(this,'api1')">複製</button></div>
-      <pre id="api1">https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_{股票代號}.tw
+      <div class="code-header"><span class="code-lang">每日必看資安網站</span><button class="copy-btn" onclick="copyCode(this,'api1')">複製</button></div>
+      <pre id="api1">【漏洞官方來源】
+https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+→ CISA KEV：美國政府認定「已被積極利用」的漏洞，最高優先級
 
-# 範例（台積電 2330）：
-https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw
+https://msrc.microsoft.com/update-guide/
+→ Microsoft 安全更新指南（Patch Tuesday 每月第二週二）
 
-# 回傳 JSON 關鍵欄位（msgArray[0]）：
-z  = 現價（如 "2020.0000"）
-y  = 昨日收盤
-h  = 今日最高
-l  = 今日最低
-o  = 開盤價
-v  = 成交量（張）
-n  = 股票名稱（如 "台積電"）
-c  = 股票代號
-%  = 資料時間（如 "14:30:00"）
-ex = 市場（tse=上市, otc=上櫃）
+https://sec.cloudapps.cisco.com/security/center/publicationListing.x
+→ Cisco 資安公告（影響網路設備）
 
-# 注意：若 z === "-" 表示非交易時間或代號不存在
-# 上櫃股票將 tse 改為 otc</pre>
+【資安新聞媒體】
+https://thehackernews.com
+→ The Hacker News：漏洞、APT 攻擊、資安研究（每日更新）
+
+https://www.bleepingcomputer.com/news/security/
+→ BleepingComputer 資安版：勒索軟體、資料外洩最新報導
+
+https://krebsonsecurity.com
+→ Krebs on Security：深度調查報導，著重犯罪組織與詐欺
+
+【廠商安全公告】
+https://www.fortinet.com/blog/psirt
+→ Fortinet PSIRT：FortiOS / FortiGate 漏洞公告
+
+https://support.paloaltonetworks.com/security-advisories
+→ Palo Alto Networks 安全公告</pre>
     </div>
-    <div class="code-block">
-      <div class="code-header"><span class="code-lang">歷史月報 API</span><button class="copy-btn" onclick="copyCode(this,'api2')">複製</button></div>
-      <pre id="api2">https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date={YYYYMM}01&stockNo={代號}&response=json
+  </div>
 
-# 範例（台積電 2330，2026年12月）：
-https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261201&stockNo=2330&response=json
+  <hr class="divider">
 
-# 回傳 JSON 結構：
-{
-  "stat": "OK",
-  "data": [
-    ["115/12/01", "40,249,937", "92,405,821,913", "2,270.00", "2,335.00", "2,270.00", "2,280.00", " 0.00", "104,751", ""],
-    //  日期(民國)   成交股數         成交金額         開盤        最高        最低         收盤       漲跌     筆數
-  ]
-}
-# 日期轉西元：parseInt("115") + 1911 = 2026</pre>
+  <div class="sec-header">
+    <div class="sec-label">🤖 進一步：專屬 Mode</div>
+    <h2>建立屬於自己的自訂模式</h2>
+    <p>與其每次都要貼長串 Prompt，不如把角色、工具、指令規則全部內建成一個專屬 Mode。有兩種建立方式：<strong>讓 Bob 幫你生成 YAML</strong>，或<strong>手動撰寫 YAML 設定檔</strong>。</p>
+  </div>
+
+  <!-- 方法一：叫 Bob 幫你建立 -->
+  <div class="setup-step" style="border-color:var(--green)">
+    <div class="setup-step-header" style="background:#f0fdf4">
+      <div class="setup-step-num" style="background:var(--green)">A</div>
+      <div class="setup-step-title">方法一：叫 Bob 幫你生成 YAML（推薦）</div>
+    </div>
+    <div class="setup-step-body">
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">直接告訴 Bob 你想要什麼樣的 Mode，它會自動生成符合格式的 YAML 並存到 <code>.bob/custom_modes.yaml</code>。</p>
+      <div class="prompt-box" style="border-left-color:var(--green);background:linear-gradient(135deg,#f0fdf4,#dcfce7)">
+        <div class="prompt-label" style="color:var(--green)">💬 範例 Prompt — 請 Bob 建立資安情資 Mode</div>
+        <p id="p-create-mode">請幫我在這個工作區建立一個自訂 Bob Mode，存到 .bob/custom_modes.yaml。<br><br>
+Mode 規格如下：<br>
+- slug: security-intel<br>
+- name: Security Intel<br>
+- 角色：資安威脅情資助理，專門瀏覽資安新聞網站、整理漏洞公告、產生 HTML 報告<br>
+- 資料來源：CISA KEV、The Hacker News、BleepingComputer、Krebs on Security<br>
+- 當使用者說 "today report" 時：自動爬以上網站，整理當日重點，產生 output/security-report-YYYYMMDD.html<br>
+- 當使用者說 "weekly" 時：整理過去 7 天重點，產生 output/security-weekly-YYYYMMDD.html<br>
+- 語言：一律用繁體中文回應<br>
+- 需要的工具權限：read、edit、mcp<br><br>
+請生成完整的 YAML 格式，直接寫入 .bob/custom_modes.yaml。</p>
+        <div class="prompt-actions">
+          <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-create-mode')">📋 複製 Prompt</button>
+        </div>
+      </div>
+      <div class="alert alert-info" style="margin-top:12px">
+        <span class="alert-icon">💡</span>
+        <div>Bob 生成 YAML 後，你還可以繼續說「幫我再加入一個觸發詞：當我說『查 Cisco 漏洞』時，聚焦查詢 Cisco 相關的 CISA KEV 記錄」，Bob 會直接修改 YAML。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方法二：手動撰寫 YAML -->
+  <div class="setup-step">
+    <div class="setup-step-header">
+      <div class="setup-step-num">B</div>
+      <div class="setup-step-title">方法二：手動撰寫 YAML（了解結構）</div>
+    </div>
+    <div class="setup-step-body">
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">YAML 設定檔位於工作區的 <code>.bob/custom_modes.yaml</code>，每個 Mode 是 <code>customModes</code> 陣列中的一個項目。</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">.bob/custom_modes.yaml — 完整欄位說明</span><button class="copy-btn" onclick="copyCode(this,'yaml1')">複製</button></div>
+        <pre id="yaml1">customModes:
+  - slug: my-mode          # 唯一識別碼，只能用英文、數字、連字號
+    name: My Mode          # 顯示在模式選擇器的名稱
+    roleDefinition: >-     # 核心角色設定（系統提示），這裡決定 Bob 的行為
+      You are a ...
+    whenToUse: >-          # （選填）模式選擇器的說明文字
+      Use when ...
+    customInstructions: >- # （選填）附加指令，補充 roleDefinition
+      Always respond in Traditional Chinese.
+    groups:                # 工具權限（省略則無任何工具）
+      - read               # 允許讀取檔案
+      - edit               # 允許寫入 / 建立檔案
+      - execute            # 允許執行終端機指令
+      - mcp                # 允許使用 MCP 工具（如 Playwright）
+      - skill              # 允許載入技能（Skill）</pre>
+      </div>
+      <div class="code-block" style="margin-top:12px">
+        <div class="code-header"><span class="code-lang">本工作坊的 Security Intel Mode（實際範例）</span><button class="copy-btn" onclick="copyCode(this,'yaml2')">複製</button></div>
+        <pre id="yaml2">customModes:
+  - slug: security-intel
+    name: Security Intel
+    roleDefinition: >-
+      You are a cybersecurity intelligence assistant. Browse CISA KEV,
+      The Hacker News, BleepingComputer, and Krebs on Security using
+      Playwright MCP. When asked for a daily or weekly report, browse
+      the sources, summarize critical threats, and save an HTML report
+      to the output/ directory. Always respond in Traditional Chinese.
+    whenToUse: Use when researching CVEs or generating threat intelligence reports.
+    customInstructions: >-
+      Daily report: output/security-report-YYYYMMDD.html.
+      Weekly report: output/security-weekly-YYYYMMDD.html.
+      Trigger "today report" or "execute" for daily report.
+      Trigger "weekly" or "this week" for weekly report.
+    groups:
+      - read
+      - edit
+      - mcp</pre>
+      </div>
+      <div class="alert alert-info" style="margin-top:12px">
+        <span class="alert-icon">⚠️</span>
+        <div>YAML 縮排必須使用<strong>空格</strong>（不能用 Tab）。<code>roleDefinition</code> 裡不能有空白行（會截斷內容）。<code>slug</code> 只能用英數字和連字號，不能有中文或空格。</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec-header">
+    <div class="sec-label">✅ 使用 Security Intel Mode</div>
+    <h2>本工作坊附帶的資安情資助理</h2>
+    <p>工作區的 <code>.bob/custom_modes.yaml</code> 已內建 <strong>Security Intel</strong> Mode，完成下方的一次性信任設定後即可使用。</p>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div>工作區的 <code>.bob/custom_modes.yaml</code> 已內建 <strong>Security Intel</strong> Mode。完成下方的一次性信任設定後，即可在模式選擇器中找到並使用它。</div>
+  </div>
+
+  <!-- Mode 功能說明 -->
+  <div class="setup-step">
+    <div class="setup-step-header">
+      <div class="setup-step-num">1</div>
+      <div class="setup-step-title">這個 Mode 能做什麼？</div>
+    </div>
+    <div class="setup-step-body">
+      <div class="card-grid">
+        <div class="card" style="border-color:#fda4af">
+          <div class="card-icon" style="background:#ffe4e6">📰</div>
+          <h3>今日報告</h3>
+          <p>輸入「<strong>今日報告</strong>」或「<strong>執行</strong>」，Bob 立刻瀏覽 CISA、The Hacker News、BleepingComputer，整理當日重點漏洞與新聞，產生 HTML 報告。</p>
+        </div>
+        <div class="card" style="border-color:#a5b4fc">
+          <div class="card-icon" style="background:var(--accent-light)">📅</div>
+          <h3>本週週報</h3>
+          <p>輸入「<strong>週報</strong>」或「<strong>本週報告</strong>」，Bob 彙整過去 7 天的重大事件、受影響廠商 Top 3、下週需關注趨勢，產生週報 HTML。</p>
+        </div>
+        <div class="card" style="border-color:#fcd34d">
+          <div class="card-icon" style="background:#fef3c7">🔍</div>
+          <h3>自由查詢</h3>
+          <p>直接問資安問題，例如「<strong>Cisco IOS XE 最近有什麼漏洞？</strong>」或「<strong>FortiGate 有沒有需要緊急修補的 CVE？</strong>」，Bob 會去爬網頁找最新資訊。</p>
+        </div>
+        <div class="card" style="border-color:#6ee7b7">
+          <div class="card-icon" style="background:#d1fae5">🏭</div>
+          <h3>廠商聚焦</h3>
+          <p>輸入「<strong>查 Fortinet 本週漏洞</strong>」或「<strong>Microsoft 本月有什麼重要更新？</strong>」，聚焦在你關心的廠商，不用看不相關的資訊。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 如何切換 Mode -->
+  <div class="setup-step">
+    <div class="setup-step-header">
+      <div class="setup-step-num">2</div>
+      <div class="setup-step-title">切換到 Security Intel 模式</div>
+    </div>
+    <div class="setup-step-body">
+      <ol style="padding-left:20px;line-height:2.2;font-size:14px;color:var(--text)">
+        <li>用 Bob 開啟本工作坊資料夾（<code>bob_workshop/</code>）</li>
+        <li>首次開啟時 Bob 會跳出信任對話框，選擇 <strong>Trust Folder</strong></li>
+        <li>在左下角點擊 <strong>模式選擇器</strong>，在清單中找到 <strong>Security Intel</strong></li>
+        <li>點擊切換，直接輸入 <strong>today report</strong> 或任何資安問題</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 常用指令 -->
+  <div class="setup-step">
+    <div class="setup-step-header">
+      <div class="setup-step-num">3</div>
+      <div class="setup-step-title">常用指令範例</div>
+    </div>
+    <div class="setup-step-body">
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">在 Security Intel 模式下直接輸入</span><button class="copy-btn" onclick="copyCode(this,'mode1')">複製全部</button></div>
+        <pre id="mode1"># 每日報告（爬 CISA + The Hacker News + BleepingComputer）
+today report
+今天的資安報告
+
+# 本週週報（彙整過去 7 天）
+weekly
+本週資安週報
+
+# 查特定廠商
+Check what critical vulnerabilities Cisco has this week
+Cisco 本週有什麼高危漏洞？
+
+# 查特定 CVE
+What is CVE-2024-20439? How severe is it and how to fix it?
+CVE-2024-20439 是什麼？有多嚴重？怎麼修補？
+
+# 查整體資安態勢
+Any major ransomware attacks recently?
+最近有什麼重大勒索軟體攻擊事件？
+
+# 聚焦公司使用的產品
+Check Fortinet, VMware, and Microsoft vulnerability advisories this month
+幫我查 Fortinet、VMware、Microsoft 本月的漏洞公告，整理成表格</pre>
+      </div>
+      <div class="alert alert-info" style="margin-top:12px">
+        <span class="alert-icon">💡</span>
+        <div>中英文都可以！Bob 會用<strong>繁體中文</strong>回覆。</div>
+      </div>
     </div>
   </div>
 
