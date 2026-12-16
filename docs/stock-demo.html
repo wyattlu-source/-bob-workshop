@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣股票即時動態查詢系統 — Playwright MCP 進階示範</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --surface2: #f5f7ff;
+    --border: #dde3f0;
+    --text: #1a1f36;
+    --text2: #374151;
+    --muted: #6b7694;
+    --accent: #4f46e5;
+    --accent-light: #ede9fe;
+    --green: #059669;
+    --green-bg: #d1fae5;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --orange: #d97706;
+    --orange-bg: #fef3c7;
+    --shadow: 0 4px 16px rgba(79,70,229,0.08);
+    --shadow-sm: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white; padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; box-shadow: 0 2px 12px rgba(79,70,229,0.3);
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+  .topbar-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+    padding: 2px 8px; border-radius: 20px; text-transform: uppercase;
+  }
+  .topbar-time { font-size: 12px; color: rgba(255,255,255,0.75); font-family: monospace; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 24px 48px; }
+
+  /* ── SEARCH BAR ── */
+  .search-panel {
+    background: var(--surface); border-radius: 16px; padding: 24px 28px;
+    margin-bottom: 24px; box-shadow: var(--shadow);
+    display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  }
+  .search-group { display: flex; flex-direction: column; gap: 6px; }
+  .search-group label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .search-input {
+    height: 42px; padding: 0 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 15px; font-family: monospace; font-weight: 600;
+    color: var(--text); background: var(--surface2); width: 140px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+  .search-select {
+    height: 42px; padding: 0 12px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 13px; color: var(--text);
+    background: var(--surface2); cursor: pointer; outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-select:focus { border-color: var(--accent); }
+  .btn-search {
+    height: 42px; padding: 0 24px; background: var(--accent); color: white;
+    border: none; border-radius: 8px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    box-shadow: 0 2px 8px rgba(79,70,229,0.3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-search:hover { background: #4338ca; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,0.4); }
+  .btn-search:disabled { background: #a5b4fc; cursor: not-allowed; transform: none; }
+
+  /* Quick picks */
+  .quick-picks { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .quick-picks span { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .chip {
+    padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: var(--accent-light); color: var(--accent); border: 1px solid #c4b5fd;
+    cursor: pointer; transition: all 0.12s; white-space: nowrap;
+  }
+  .chip:hover { background: var(--accent); color: white; }
+
+  /* ── TODAY BANNER ── */
+  .today-banner {
+    background: var(--surface); border-radius: 16px; padding: 20px 28px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  }
+  .today-banner.up-bg   { border-left: 5px solid var(--red);   background: linear-gradient(135deg, #fff5f5 0%, #fff 60%); }
+  .today-banner.down-bg { border-left: 5px solid var(--green); background: linear-gradient(135deg, #f0fdf4 0%, #fff 60%); }
+  .today-banner.flat-bg { border-left: 5px solid var(--muted); }
+  .today-main { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .today-price { font-size: 44px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+  .today-change-block { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .today-change { font-size: 22px; font-weight: 800; }
+  .today-pct   { font-size: 15px; font-weight: 700; }
+  .today-meta  { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .today-divider { width: 1px; height: 56px; background: var(--border); flex-shrink: 0; }
+  .today-ohlc { display: flex; gap: 20px; flex-wrap: wrap; }
+  .today-item { display: flex; flex-direction: column; gap: 2px; }
+  .today-item-label { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .today-item-val   { font-size: 16px; font-weight: 700; }
+
+  /* ── STAT CARDS ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface); border-radius: 14px; padding: 18px 16px;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .stat-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 800; line-height: 1.1; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .up { color: var(--red); }
+  .down { color: var(--green); }
+  .flat { color: var(--muted); }
+
+  /* ── CHART AREA ── */
+  .chart-panel {
+    background: var(--surface); border-radius: 16px; padding: 24px;
+    box-shadow: var(--shadow); margin-bottom: 24px; border: 1px solid var(--border);
+  }
+  .chart-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .chart-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .chart-tabs { display: flex; gap: 4px; }
+  .chart-tab {
+    padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface2);
+    color: var(--muted); transition: all 0.12s;
+  }
+  .chart-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+  #stockChart { width: 100%; height: 440px; display: block; }
+
+  /* ── TABLE ── */
+  .table-panel {
+    background: var(--surface); border-radius: 16px; overflow: hidden;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 24px;
+  }
+  .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--surface2); padding: 10px 14px; text-align: right;
+    font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th:first-child { text-align: left; }
+  tbody td { padding: 10px 14px; border-bottom: 1px solid rgba(221,227,240,0.4); text-align: right; }
+  tbody td:first-child { text-align: left; font-weight: 600; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafbff; }
+  .change-up { color: var(--red); font-weight: 700; }
+  .change-down { color: var(--green); font-weight: 700; }
+  .change-flat { color: var(--muted); }
+
+  /* ── STATUS / LOADING ── */
+  .status-panel {
+    background: var(--surface); border-radius: 16px; padding: 48px 24px;
+    text-align: center; box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .status-icon { font-size: 48px; margin-bottom: 14px; }
+  .status-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .status-desc { color: var(--muted); font-size: 13px; }
+  .spinner {
+    width: 36px; height: 36px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Alert */
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin: 12px 0; display: flex; gap: 8px; align-items: center; }
+  .alert-err { background: var(--red-bg); border: 1px solid #fca5a5; color: #991b1b; }
+  .alert-info { background: var(--accent-light); border: 1px solid #c4b5fd; color: #4c1d95; }
+  .alert-success { background: var(--green-bg); border: 1px solid #6ee7b7; color: #065f46; }
+
+  /* Refresh indicator */
+  .refresh-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; font-size: 12px; color: var(--muted); }
+  .refresh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .refresh-dot.paused { background: var(--muted); animation: none; }
+
+  /* MCP badge */
+  .mcp-badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    background: var(--accent-light); color: var(--accent); padding: 3px 8px; border-radius: 4px;
+    border: 1px solid #c4b5fd;
+  }
+
+  @media(max-width:900px){
+    .stat-grid { grid-template-columns: repeat(3,1fr); }
+    .topbar { padding: 0 16px; }
+  }
+  @media(max-width:600px){
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .container { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    📈 台灣股票即時查詢系統
+    <span class="topbar-badge">Playwright MCP 進階示範</span>
+  </div>
+  <div class="topbar-time" id="clockDisplay">--:--:--</div>
+</div>
+
+<div class="container">
+
+  <!-- SEARCH PANEL -->
+  <div class="search-panel">
+    <div class="search-group">
+      <label>股票代號</label>
+      <input class="search-input" id="stockInput" type="text" placeholder="2330" maxlength="6" value="2330">
+    </div>
+    <div class="search-group">
+      <label>圖表區間</label>
+      <select class="search-select" id="periodSelect">
+        <option value="1">本月日線</option>
+        <option value="3">近 3 個月</option>
+        <option value="6">近 6 個月</option>
+      </select>
+    </div>
+    <div class="search-group">
+      <label>自動更新</label>
+      <select class="search-select" id="refreshSelect">
+        <option value="0">關閉</option>
+        <option value="30">每 30 秒</option>
+        <option value="60" selected>每 60 秒</option>
+        <option value="300">每 5 分鐘</option>
+      </select>
+    </div>
+    <button class="btn-search" id="searchBtn" onclick="doSearch()">
+      <span>🔍</span> 查詢
+    </button>
+    <div style="flex:1; min-width:200px">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">熱門股票</div>
+      <div class="quick-picks">
+        <span class="chip" onclick="quickSearch('2330')">2330 台積電</span>
+        <span class="chip" onclick="quickSearch('2317')">2317 鴻海</span>
+        <span class="chip" onclick="quickSearch('0050')">0050 元大台灣50</span>
+        <span class="chip" onclick="quickSearch('2454')">2454 聯發科</span>
+        <span class="chip" onclick="quickSearch('2308')">2308 台達電</span>
+        <span class="chip" onclick="quickSearch('6505')">6505 台塑化</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERROR/STATUS -->
+  <div id="errorArea"></div>
+
+  <!-- STAT CARDS -->
+  <!-- TODAY BANNER -->
+  <div class="today-banner" id="todayBanner" style="display:none">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">
+        <span id="todayName">--</span> &nbsp;·&nbsp; <span id="todayDate">--</span>
+      </div>
+      <div class="today-main">
+        <div class="today-price" id="todayPrice">--</div>
+        <div class="today-change-block">
+          <div class="today-change" id="todayChange">--</div>
+          <div class="today-pct"   id="todayPct">--</div>
+        </div>
+      </div>
+      <div class="today-meta" id="todayMeta">資料來源：TWSE 月報（最新交易日）</div>
+    </div>
+    <div class="today-divider"></div>
+    <div class="today-ohlc">
+      <div class="today-item">
+        <div class="today-item-label">開盤</div>
+        <div class="today-item-val" id="todayOpen">--</div>
+      </div>
+      <div class="today-item">
+        <div class="today-item-label">最高</div>
+        <div class="today-item-val up" id="todayHigh">--</div>
+      </div>
+      <div class="today-item">
+        <div class="today-item-label">最低</div>
+        <div class="today-item-val down" id="todayLow">--</div>
+      </div>
+      <div class="today-item">
+        <div class="today-item-label">收盤</div>
+        <div class="today-item-val" id="todayClose">--</div>
+      </div>
+      <div class="today-item">
+        <div class="today-item-label">成交量</div>
+        <div class="today-item-val" id="todayVol">--</div>
+      </div>
+      <div class="today-item">
+        <div class="today-item-label">成交金額</div>
+        <div class="today-item-val" id="todayAmt">--</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid" id="statGrid" style="display:none">
+    <div class="stat-card">
+      <div class="stat-label">股票名稱</div>
+      <div class="stat-value" id="sName" style="font-size:18px">--</div>
+      <div class="stat-sub" id="sCode">--</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">最近收盤價</div>
+      <div class="stat-value" id="sPrice">--</div>
+      <div class="stat-sub" id="sPriceTime">--</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">漲跌 / 漲跌幅</div>
+      <div class="stat-value" id="sChange">--</div>
+      <div class="stat-sub" id="sChangePct">--</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">今日最高 / 最低</div>
+      <div class="stat-value" id="sHigh" style="font-size:16px">--</div>
+      <div class="stat-sub" id="sLow">--</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">成交量</div>
+      <div class="stat-value" id="sVol">--</div>
+      <div class="stat-sub" id="sOpen">開盤 --</div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingArea" class="status-panel" style="display:none">
+    <div class="spinner"></div>
+    <div class="status-title">資料載入中…</div>
+    <div class="status-desc" id="loadingMsg">正在連線 TWSE API</div>
+  </div>
+
+  <!-- CHART -->
+  <div class="chart-panel" id="chartPanel" style="display:none">
+    <div class="chart-header">
+      <div class="chart-title">
+        <span id="chartTitle">股價走勢圖</span>
+        <span class="mcp-badge">📊 ECharts</span>
+      </div>
+      <div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" id="tab1" onclick="switchPeriod(1,this)">本月</button>
+          <button class="chart-tab" id="tab3" onclick="switchPeriod(3,this)">3個月</button>
+          <button class="chart-tab" id="tab6" onclick="switchPeriod(6,this)">6個月</button>
+        </div>
+      </div>
+    </div>
+    <div id="stockChart" style="width:100%;height:280px;display:block"></div>
+    <div style="border-top:1px solid var(--border);margin:0 -24px;padding:0 24px 0">
+      <div style="font-size:11px;color:var(--muted);padding:8px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">成交量（千股）</div>
+      <div id="volChart" style="width:100%;height:100px;display:block"></div>
+    </div>
+    <div class="refresh-bar">
+      <div>
+        <span class="refresh-dot" id="refreshDot"></span>
+        <span id="refreshStatus">已連線 · 資料來源：證交所 TWSE</span>
+      </div>
+      <span id="lastUpdate">最後更新：--</span>
+    </div>
+  </div>
+
+  <!-- HISTORY TABLE -->
+  <div class="table-panel" id="tablePanel" style="display:none">
+    <div class="table-header">📋 近期交易資料 <span style="font-size:12px;color:var(--muted);font-weight:400;margin-left:4px">（最新 12 筆，資料來源：TWSE 月報）</span></div>
+    <div style="overflow-x:auto">
+      <table id="historyTable">
+        <thead>
+          <tr>
+            <th style="text-align:left">日期</th>
+            <th>開盤</th>
+            <th>最高</th>
+            <th>最低</th>
+            <th>收盤</th>
+            <th>漲跌</th>
+            <th>成交量（千股）</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WELCOME -->
+  <div id="welcomeArea" class="status-panel">
+    <div class="status-icon">📈</div>
+    <div class="status-title">台灣股票即時查詢系統</div>
+    <div class="status-desc">輸入股票代號（如 2330、0050、2317）或點選熱門股票，即可查詢即時報價與歷史走勢圖</div>
+    <div style="margin-top:20px">
+      <div class="alert alert-info" style="display:inline-flex;text-align:left;max-width:500px">
+        <span>💡</span>
+        <div>本系統使用 <strong>TWSE 官方月報 API</strong>（twse.com.tw），取得每月每日交易資料（開高低收量），資料顯示最近一個交易日的收盤價。<br>該 API 支援 CORS，<strong>可從瀏覽器直接呼叫，完全不需要後端伺服器。</strong></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──
+let chart = null;
+let volChart = null;
+let refreshTimer = null;
+let currentCode = '';
+let currentPeriod = 1;
+let allHistoryData = [];
+
+// ── CLOCK ──
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clockDisplay').textContent =
+    now.toLocaleTimeString('zh-TW', {hour12:false}) + ' (台灣時間)';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── QUICK SEARCH ──
+function quickSearch(code) {
+  document.getElementById('stockInput').value = code;
+  doSearch();
+}
+
+// ── PERIOD SWITCH ──
+function switchPeriod(months, btn) {
+  currentPeriod = months;
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  // loadHistory 內部的 renderChart 會 dispose + 重建 chart，不需要在這裡 dispatchAction
+  if (currentCode) loadHistory(currentCode, months);
+}
+
+// ── MAIN SEARCH ──
+async function doSearch() {
+  const code = document.getElementById('stockInput').value.trim().replace(/\D/g,'');
+  if (!code || code.length < 4) {
+    showError('請輸入有效的股票代號（4~6碼數字，如 2330）');
+    return;
+  }
+  currentCode = code;
+  showLoading('連線 TWSE API…');
+  hideAll();
+  clearAutoRefresh();
+  const refreshSec = parseInt(document.getElementById('refreshSelect').value);
+
+  try {
+    // 月報 API 有 CORS header，可直接從瀏覽器呼叫
+    const rows = await loadHistory(code, currentPeriod);
+    renderStatFromHistory(rows, code);
+    showMainUI();
+    if (refreshSec > 0) startAutoRefresh(code, refreshSec);
+  } catch(e) {
+    showError('查詢失敗：' + e.message + '（可能是無效股票代號、非上市股票，或 API 暫時無法連線）');
+    hideLoading();
+  }
+}
+
+// ── 從歷史資料推算即時資訊（最近交易日）──
+function renderStatFromHistory(rows, code) {
+  const last = rows[rows.length - 1]; // 最新一筆
+  const prev = rows[rows.length - 2]; // 前一筆
+
+  const close     = parseFloat(last[6].replace(/,/g,''));
+  const open      = parseFloat(last[3].replace(/,/g,''));
+  const high      = parseFloat(last[4].replace(/,/g,''));
+  const low       = parseFloat(last[5].replace(/,/g,''));
+  const prevClose = prev ? parseFloat(prev[6].replace(/,/g,'')) : close;
+  const change    = parseFloat(last[7].replace(/,/g,'').trim()) || (close - prevClose);
+  const changePct = prevClose ? (change / prevClose * 100) : 0;
+  const isUp  = change > 0;
+  const isDown = change < 0;
+  const cls   = isUp ? 'up' : isDown ? 'down' : 'flat';
+  const sign  = isUp ? '+' : '';
+  const dateStr = last[0].replace(/(\d+)\/(\d+)\/(\d+)/, (_,y,mo,d) => `${parseInt(y)+1911}/${mo}/${d}`);
+
+  // 股票名稱從 chartTitle 推算（已由 loadHistory 設定）
+  const titleEl = document.getElementById('chartTitle');
+  const name = titleEl.textContent.replace(' 股價走勢圖','') || code;
+
+  // ── 本日行情橫條 ──
+  const banner = document.getElementById('todayBanner');
+  banner.className = 'today-banner ' + (isUp ? 'up-bg' : isDown ? 'down-bg' : 'flat-bg');
+  document.getElementById('todayName').textContent   = `${name}（${code}）`;
+  document.getElementById('todayDate').textContent   = dateStr + '（最新交易日）';
+  document.getElementById('todayPrice').textContent  = close.toLocaleString();
+  document.getElementById('todayPrice').className    = 'today-price ' + cls;
+  document.getElementById('todayChange').textContent = sign + change.toFixed(2);
+  document.getElementById('todayChange').className   = 'today-change ' + cls;
+  document.getElementById('todayPct').textContent    = sign + changePct.toFixed(2) + '%';
+  document.getElementById('todayPct').className      = 'today-pct ' + cls;
+  document.getElementById('todayOpen').textContent   = open.toLocaleString();
+  document.getElementById('todayHigh').textContent   = high.toLocaleString();
+  document.getElementById('todayLow').textContent    = low.toLocaleString();
+  document.getElementById('todayClose').textContent  = close.toLocaleString();
+  document.getElementById('todayClose').className    = 'today-item-val ' + cls;
+  const volK = Math.round(parseInt(last[1].replace(/,/g,'')) / 1000).toLocaleString();
+  document.getElementById('todayVol').textContent    = volK + ' 千股';
+  // last[2] = 成交金額（元），轉成億元
+  const amt = parseInt((last[2]||'0').replace(/,/g,''));
+  document.getElementById('todayAmt').textContent    = amt >= 1e8
+    ? (amt / 1e8).toFixed(2) + ' 億' : (amt / 1e4).toFixed(0) + ' 萬';
+
+  // ── 右側 stat-cards（保留原有五張）──
+  document.getElementById('sName').textContent = name;
+  document.getElementById('sCode').textContent = code + ' (上市/上櫃)';
+  document.getElementById('sPrice').textContent = close.toLocaleString();
+  document.getElementById('sPrice').className = 'stat-value ' + cls;
+  document.getElementById('sPriceTime').textContent = '收盤日 ' + dateStr;
+  document.getElementById('sChange').textContent = sign + change.toFixed(2);
+  document.getElementById('sChange').className = 'stat-value ' + cls;
+  document.getElementById('sChangePct').textContent = sign + changePct.toFixed(2) + '%';
+  document.getElementById('sHigh').textContent = high.toLocaleString();
+  document.getElementById('sLow').textContent = '最低 ' + low.toLocaleString();
+  const vol = Math.round(parseInt(last[1].replace(/,/g,'')) / 1000).toLocaleString();
+  document.getElementById('sVol').textContent = vol + ' 千股';
+  document.getElementById('sOpen').textContent = '開盤 ' + open.toLocaleString();
+}
+
+// ── HISTORY API（有 CORS，可從瀏覽器直接呼叫）──
+async function loadHistory(code, months) {
+  document.getElementById('loadingMsg').textContent = `載入近 ${months} 個月交易資料…`;
+
+  const rows = [];
+  const now = new Date();
+
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const yyyymm = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + '01';
+    try {
+      const url = `https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=${yyyymm}&stockNo=${code}&response=json&_=${Date.now()}`;
+      const resp = await fetch(url);
+      const json = await resp.json();
+      if (json.stat === 'OK' && json.data && json.data.length) {
+        rows.push(...json.data);
+        // 從 title 解析股票名稱，格式如 "115年12月 2330 台積電 各日成交資訊"
+        const parts = json.title.split(' ');
+        const nameIdx = parts.findIndex(p => p === code) + 1;
+        const stockName = nameIdx > 0 ? parts[nameIdx] : code;
+        document.getElementById('chartTitle').textContent = `${stockName} 股價走勢圖`;
+      }
+    } catch(e) { /* 跳過無資料月份 */ }
+  }
+
+  if (!rows.length) throw new Error(`找不到股票 ${code} 的交易資料，請確認代號是否為上市股票（上櫃請查 tpex.org.tw）`);
+
+  allHistoryData = rows;
+  renderChart(rows);
+  renderTable(rows);
+  return rows;
+}
+
+// ── CHART（兩個獨立 ECharts 實例，徹底避免 grid 黏在一起）──
+function renderChart(rows) {
+  const dates  = rows.map(r => r[0].replace(/(\d+)\/(\d+)\/(\d+)/, (_,y,mo,d) => `${parseInt(y)+1911}/${mo}/${d}`));
+  const closes = rows.map(r => parseFloat(r[6].replace(/,/g,'')));
+  const highs  = rows.map(r => parseFloat(r[4].replace(/,/g,'')));
+  const lows   = rows.map(r => parseFloat(r[5].replace(/,/g,'')));
+  const vols   = rows.map(r => Math.round(parseInt(r[1].replace(/,/g,'')) / 1000));
+
+  const minP = Math.min(...lows)  * 0.98;
+  const maxP = Math.max(...highs) * 1.02;
+  const maxV = Math.max(...vols);
+
+  // 先讓 chartPanel 可見，ECharts 才能量到正確的 DOM 寬度
+  document.getElementById('chartPanel').style.display = 'block';
+
+  // ── 折線圖（收盤價）──
+  const el = document.getElementById('stockChart');
+  // dispose 重建，確保每次都以正確尺寸初始化
+  if (chart) { chart.dispose(); chart = null; }
+  if (volChart) { volChart.dispose(); volChart = null; }
+  chart = echarts.init(el);
+  if (!window._resizeBound) {
+    window.addEventListener('resize', () => { chart && chart.resize(); volChart && volChart.resize(); });
+    window._resizeBound = true;
+  }
+
+  chart.setOption({
+    backgroundColor: '#fff',
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'cross', crossStyle: { color: '#a5b4fc' } },
+      formatter(params) {
+        const p = params[0];
+        const idx = p.dataIndex;
+        return `<strong>${p.name}</strong><br/>
+          收盤：<strong style="color:#4f46e5">${closes[idx].toLocaleString()}</strong><br/>
+          最高：<span style="color:#dc2626">${highs[idx].toLocaleString()}</span><br/>
+          最低：<span style="color:#059669">${lows[idx].toLocaleString()}</span>`;
+      }
+    },
+    dataZoom: [{ type: 'inside', start: 0, end: 100, zoomOnMouseWheel: false, moveOnMouseMove: false }],
+    grid: { top: 36, left: 64, right: 16, bottom: 32 },
+    xAxis: {
+      type: 'category', data: dates,
+      axisLabel: { show: false },
+      axisLine: { lineStyle: { color: '#dde3f0' } },
+      axisTick: { show: false }
+    },
+    yAxis: {
+      type: 'value',
+      min: minP, max: maxP,
+      name: '股價（元）',
+      nameTextStyle: { fontSize: 10, color: '#6b7694' },
+      axisLabel: { fontSize: 10, color: '#6b7694', formatter: v => v.toLocaleString() },
+      splitLine: { lineStyle: { color: '#f0f4ff', type: 'dashed' } }
+    },
+    series: [{
+      name: '收盤價',
+      type: 'line',
+      data: closes,
+      smooth: false,
+      lineStyle: { color: '#4f46e5', width: 2 },
+      itemStyle: { color: '#4f46e5' },
+      areaStyle: {
+        color: {
+          type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [
+            { offset: 0, color: 'rgba(79,70,229,0.2)' },
+            { offset: 1, color: 'rgba(79,70,229,0.0)' }
+          ]
+        }
+      },
+      symbol: 'circle', symbolSize: 5,
+      markPoint: {
+        symbolSize: 36,
+        data: [
+          { type: 'max', name: '最高', label: { formatter: p => p.value.toLocaleString(), fontSize: 10, color: '#fff', fontWeight: 700 }, itemStyle: { color: '#dc2626' } },
+          { type: 'min', name: '最低', label: { formatter: p => p.value.toLocaleString(), fontSize: 10, color: '#fff', fontWeight: 700 }, itemStyle: { color: '#059669' } }
+        ]
+      }
+    }]
+  });
+
+  // ── 成交量圖（獨立 div）──
+  const volEl = document.getElementById('volChart');
+  volChart = echarts.init(volEl);
+
+  volChart.setOption({
+    backgroundColor: '#fff',
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter(params) {
+        const p = params[0];
+        return `<strong>${p.name}</strong><br/>成交量：<strong>${p.value.toLocaleString()}</strong> 千股`;
+      }
+    },
+    dataZoom: [{ type: 'inside', start: 0, end: 100, zoomOnMouseWheel: false, moveOnMouseMove: false }],
+    grid: { top: 8, left: 64, right: 16, bottom: 32 },
+    xAxis: {
+      type: 'category', data: dates,
+      axisLabel: { fontSize: 10, color: '#6b7694', rotate: 30 },
+      axisLine: { lineStyle: { color: '#dde3f0' } }
+    },
+    yAxis: {
+      type: 'value',
+      min: 0, max: maxV * 1.2,
+      axisLabel: {
+        fontSize: 10, color: '#a5b4fc',
+        formatter: v => v >= 1000 ? (v/1000).toFixed(0)+'M' : v.toLocaleString()
+      },
+      splitLine: { show: false }
+    },
+    series: [{
+      name: '成交量',
+      type: 'bar',
+      data: vols,
+      itemStyle: {
+        color: (params) => closes[params.dataIndex] >= (closes[params.dataIndex - 1] ?? closes[params.dataIndex])
+          ? 'rgba(220,38,38,0.6)' : 'rgba(5,150,105,0.6)'
+      },
+      barMaxWidth: 12
+    }]
+  });
+
+  // 強制 resize，確保圖表撐滿容器（應對首次渲染時容器剛顯示的情況）
+  setTimeout(() => { chart && chart.resize(); volChart && volChart.resize(); }, 50);
+}
+
+// ── TABLE ──
+function renderTable(rows) {
+  const tbody = document.getElementById('historyBody');
+  const display = rows.slice(-12).reverse();
+  tbody.innerHTML = display.map(r => {
+    const change = r[7];
+    const cls = change.startsWith('+') ? 'change-up' : change.startsWith('-') ? 'change-down' : 'change-flat';
+    const dateStr = r[0].replace(/(\d+)\/(\d+)\/(\d+)/, (m,y,mo,d) => `${parseInt(y)+1911}/${mo}/${d}`);
+    const vol = Math.round(parseInt(r[1].replace(/,/g,'')) / 1000).toLocaleString();
+    return `<tr>
+      <td>${dateStr}</td>
+      <td>${r[3]}</td>
+      <td>${r[4]}</td>
+      <td>${r[5]}</td>
+      <td><strong>${r[6]}</strong></td>
+      <td class="${cls}">${change}</td>
+      <td>${vol}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── AUTO REFRESH ──
+function startAutoRefresh(code, seconds) {
+  document.getElementById('refreshDot').classList.remove('paused');
+  document.getElementById('refreshStatus').textContent = `自動更新中（每 ${seconds} 秒）· 資料來源：TWSE 月報`;
+  refreshTimer = setInterval(async () => {
+    try {
+      const rows = await loadHistory(code, currentPeriod);
+      renderStatFromHistory(rows, code);
+      document.getElementById('lastUpdate').textContent = '最後更新：' + new Date().toLocaleTimeString('zh-TW');
+    } catch(e) {}
+  }, seconds * 1000);
+}
+
+function clearAutoRefresh() {
+  if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+  const dot = document.getElementById('refreshDot');
+  if (dot) dot.classList.add('paused');
+}
+
+// ── UI HELPERS ──
+function showLoading(msg) {
+  document.getElementById('loadingMsg').textContent = msg || '載入中…';
+  document.getElementById('loadingArea').style.display = 'block';
+}
+function hideLoading() {
+  document.getElementById('loadingArea').style.display = 'none';
+}
+function hideAll() {
+  ['todayBanner','statGrid','chartPanel','tablePanel','welcomeArea'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('errorArea').innerHTML = '';
+}
+function showMainUI() {
+  hideLoading();
+  document.getElementById('todayBanner').style.display = 'flex';
+  document.getElementById('statGrid').style.display = 'grid';
+  document.getElementById('chartPanel').style.display = 'block';
+  document.getElementById('tablePanel').style.display = 'block';
+  document.getElementById('lastUpdate').textContent = '最後更新：' + new Date().toLocaleTimeString('zh-TW');
+}
+function showError(msg) {
+  document.getElementById('errorArea').innerHTML =
+    `<div class="alert alert-err"><span>⚠️</span><div>${msg}</div></div>`;
+  hideLoading();
+  document.getElementById('welcomeArea').style.display = 'block';
+}
+
+// ── ENTER KEY ──
+document.getElementById('stockInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+// ── AUTO LOAD ON START ──
+doSearch();
+</script>
+</body>
+</html>
