@@ -636,10 +636,10 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
       <!-- Mac 瀏覽器 -->
       <div id="os-mac" style="display:none">
         <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-          <button onclick="switchBrowser('chromium','mac')" id="btn-chromium-mac" class="btn btn-primary" style="font-size:13px;padding:6px 16px">🔵 Chromium（推薦）</button>
+          <button onclick="switchBrowser('chrome','mac')" id="btn-chrome-mac" class="btn btn-primary" style="font-size:13px;padding:6px 16px">🟡 Google Chrome（推薦）</button>
           <button onclick="switchBrowser('firefox','mac')" id="btn-firefox-mac" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🦊 Firefox</button>
-          <button onclick="switchBrowser('chrome','mac')" id="btn-chrome-mac" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🟡 Google Chrome</button>
           <button onclick="switchBrowser('webkit','mac')" id="btn-webkit-mac" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🧭 Safari（WebKit）</button>
+          <button onclick="switchBrowser('chromium','mac')" id="btn-chromium-mac" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🔵 Chromium（無需安裝）</button>
         </div>
       </div>
 
@@ -786,9 +786,9 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
       <div class="alert alert-info" style="margin-top:14px">
         <span class="alert-icon">💡</span>
         <div>
-          <strong>不知道選哪個？選 Chromium</strong>——Playwright 內建，不需要另外安裝，Windows / Mac 都適用。<br>
-          🪟 <strong>Windows</strong>：Edge 是內建的，不需要安裝。<br>
-          🍎 <strong>macOS</strong>：Chrome 需要自行安裝；WebKit（Safari）是 Mac 內建，但部分網站相容性較差。
+          🪟 <strong>Windows</strong>：選 <strong>Chromium</strong>（不需安裝任何東西）或 <strong>Edge</strong>（Windows 內建）。<br>
+          🍎 <strong>macOS</strong>：選 <strong>Google Chrome</strong>（已安裝 Chrome 的話最推薦）；沒有 Chrome 則選 <strong>Chromium</strong>（Playwright 自動下載）。<br>
+          WebKit（Safari）相容性較差，不建議課堂使用。
         </div>
       </div>
       <div class="alert alert-warn" style="margin-top:10px">
@@ -1764,7 +1764,8 @@ Check Fortinet, VMware, and Microsoft vulnerability advisories this month
       btn.className = o === os ? 'btn btn-primary' : 'btn btn-secondary';
       btn.style.fontSize = '12px'; btn.style.padding = '4px 14px';
     });
-    switchBrowser('chromium', os);
+    // Mac 預設 Chrome，Windows 預設 Chromium
+    switchBrowser(os === 'mac' ? 'chrome' : 'chromium', os);
   }
 
   function switchBrowser(type, os) {
