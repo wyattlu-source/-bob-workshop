@@ -616,10 +616,20 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
       </div>
     </div>
     <div class="setup-step-body">
-      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Bob 會自動建立 MCP 設定檔，並建立所有必要的資料夾。</p>
-      <div class="prompt-box">
-        <div class="prompt-label">🤖 Step 2 Prompt — MCP 設定</div>
-        <p id="p-mcp">請幫我完成 Playwright MCP 設定：<br><br>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Bob 會自動建立 MCP 設定檔，並建立所有必要的資料夾。請先選擇你的瀏覽器版本。</p>
+
+      <!-- 瀏覽器選擇 tabs -->
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <button onclick="switchBrowser('chromium')" id="btn-chromium" class="btn btn-primary" style="font-size:13px;padding:6px 16px">🔵 Chromium（推薦）</button>
+        <button onclick="switchBrowser('firefox')" id="btn-firefox" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🦊 Firefox</button>
+        <button onclick="switchBrowser('edge')" id="btn-edge" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🔷 Microsoft Edge</button>
+      </div>
+
+      <!-- Chromium -->
+      <div id="browser-chromium">
+        <div class="prompt-box">
+          <div class="prompt-label">🤖 Step 2 Prompt — MCP 設定（Chromium）</div>
+          <p id="p-mcp-chromium">請幫我完成 Playwright MCP 設定：<br><br>
 步驟 1：建立以下資料夾（若已存在則跳過）<br>
 - .bob/<br>
 - screenshots/<br>
@@ -630,18 +640,83 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
 &nbsp;&nbsp;"mcpServers": {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;"playwright": {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"command": "npx",<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"args": ["@playwright/mcp@latest","--output-dir","./screenshots","--user-data-dir","./browser-profile","--headless"],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"args": ["@playwright/mcp@latest","--browser","chromium","--output-dir","./screenshots","--user-data-dir","./browser-profile","--headless"],<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"alwaysAllow": ["browser_navigate","browser_snapshot","browser_take_screenshot","browser_click","browser_type","browser_scroll","browser_wait","browser_evaluate","browser_close","browser_go_back","browser_go_forward"]<br>
 &nbsp;&nbsp;&nbsp;&nbsp;}<br>
 &nbsp;&nbsp;}<br>
 }<br><br>
 步驟 3：確認 npx --version 可正常執行<br><br>
 步驟 4：回報設定完成，並提示我需要重新啟動 Bob 才能載入新 MCP 設定</p>
-        <div class="prompt-actions">
-          <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-mcp')">📋 複製 Prompt</button>
+          <div class="prompt-actions">
+            <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-mcp-chromium')">📋 複製 Prompt</button>
+          </div>
         </div>
       </div>
-      <div class="alert alert-warn">
+
+      <!-- Firefox -->
+      <div id="browser-firefox" style="display:none">
+        <div class="prompt-box">
+          <div class="prompt-label">🤖 Step 2 Prompt — MCP 設定（Firefox）</div>
+          <p id="p-mcp-firefox">請幫我完成 Playwright MCP 設定：<br><br>
+步驟 1：建立以下資料夾（若已存在則跳過）<br>
+- .bob/<br>
+- screenshots/<br>
+- output/<br>
+- browser-profile/<br><br>
+步驟 2：將以下內容寫入 .bob/mcp.json：<br>
+{<br>
+&nbsp;&nbsp;"mcpServers": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"playwright": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"command": "npx",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"args": ["@playwright/mcp@latest","--browser","firefox","--output-dir","./screenshots","--user-data-dir","./browser-profile","--headless"],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"alwaysAllow": ["browser_navigate","browser_snapshot","browser_take_screenshot","browser_click","browser_type","browser_scroll","browser_wait","browser_evaluate","browser_close","browser_go_back","browser_go_forward"]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}<br><br>
+步驟 3：確認 npx --version 可正常執行<br><br>
+步驟 4：回報設定完成，並提示我需要重新啟動 Bob 才能載入新 MCP 設定</p>
+          <div class="prompt-actions">
+            <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-mcp-firefox')">📋 複製 Prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edge -->
+      <div id="browser-edge" style="display:none">
+        <div class="prompt-box">
+          <div class="prompt-label">🤖 Step 2 Prompt — MCP 設定（Microsoft Edge）</div>
+          <p id="p-mcp-edge">請幫我完成 Playwright MCP 設定：<br><br>
+步驟 1：建立以下資料夾（若已存在則跳過）<br>
+- .bob/<br>
+- screenshots/<br>
+- output/<br>
+- browser-profile/<br><br>
+步驟 2：將以下內容寫入 .bob/mcp.json：<br>
+{<br>
+&nbsp;&nbsp;"mcpServers": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"playwright": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"command": "npx",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"args": ["@playwright/mcp@latest","--browser","msedge","--output-dir","./screenshots","--user-data-dir","./browser-profile","--headless"],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"alwaysAllow": ["browser_navigate","browser_snapshot","browser_take_screenshot","browser_click","browser_type","browser_scroll","browser_wait","browser_evaluate","browser_close","browser_go_back","browser_go_forward"]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}<br><br>
+步驟 3：確認 npx --version 可正常執行<br><br>
+步驟 4：回報設定完成，並提示我需要重新啟動 Bob 才能載入新 MCP 設定</p>
+          <div class="prompt-actions">
+            <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-mcp-edge')">📋 複製 Prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:14px">
+        <span class="alert-icon">💡</span>
+        <div>
+          <strong>不知道選哪個？</strong> 選 <strong>Chromium</strong>——它是 Playwright 內建的瀏覽器，不需要你電腦上已安裝 Chrome，安裝時會自動下載。<br>
+          Edge 是 Windows 內建，不需要額外安裝。Firefox 需要先自行安裝。
+        </div>
+      </div>
+      <div class="alert alert-warn" style="margin-top:10px">
         <span class="alert-icon">⚠️</span>
         <div><strong>重要：</strong>Bob 完成後，請<strong>關閉並重新開啟 Bob</strong>，讓新的 MCP 設定生效。</div>
       </div>
@@ -1607,6 +1682,16 @@ Check Fortinet, VMware, and Microsoft vulnerability advisories this month
 </div>
 
 <script>
+  function switchBrowser(type) {
+    ['chromium','firefox','edge'].forEach(b => {
+      document.getElementById('browser-' + b).style.display = b === type ? 'block' : 'none';
+      const btn = document.getElementById('btn-' + b);
+      btn.className = b === type ? 'btn btn-primary' : 'btn btn-secondary';
+      btn.style.fontSize = '13px';
+      btn.style.padding = '6px 16px';
+    });
+  }
+
   const sections = document.querySelectorAll('.section');
   const navBtns = document.querySelectorAll('.nav-item');
   let cur = 0;
