@@ -616,13 +616,31 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
       </div>
     </div>
     <div class="setup-step-body">
-      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Bob 會自動建立 MCP 設定檔，並建立所有必要的資料夾。請先選擇你的瀏覽器版本。</p>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Bob 會自動建立 MCP 設定檔，並建立所有必要的資料夾。請先選擇你的作業系統與瀏覽器。</p>
 
-      <!-- 瀏覽器選擇 tabs -->
-      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-        <button onclick="switchBrowser('chromium')" id="btn-chromium" class="btn btn-primary" style="font-size:13px;padding:6px 16px">🔵 Chromium（推薦）</button>
-        <button onclick="switchBrowser('firefox')" id="btn-firefox" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🦊 Firefox</button>
-        <button onclick="switchBrowser('edge')" id="btn-edge" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🔷 Microsoft Edge</button>
+      <!-- OS 切換 -->
+      <div style="display:flex;gap:6px;margin-bottom:12px">
+        <button onclick="switchOS('windows')" id="btn-os-windows" class="btn btn-primary" style="font-size:12px;padding:4px 14px">🪟 Windows</button>
+        <button onclick="switchOS('mac')" id="btn-os-mac" class="btn btn-secondary" style="font-size:12px;padding:4px 14px">🍎 macOS</button>
+      </div>
+
+      <!-- Windows 瀏覽器 -->
+      <div id="os-windows">
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <button onclick="switchBrowser('chromium','windows')" id="btn-chromium-windows" class="btn btn-primary" style="font-size:13px;padding:6px 16px">🔵 Chromium（推薦）</button>
+          <button onclick="switchBrowser('firefox','windows')" id="btn-firefox-windows" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🦊 Firefox</button>
+          <button onclick="switchBrowser('edge','windows')" id="btn-edge-windows" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🔷 Microsoft Edge</button>
+        </div>
+      </div>
+
+      <!-- Mac 瀏覽器 -->
+      <div id="os-mac" style="display:none">
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <button onclick="switchBrowser('chromium','mac')" id="btn-chromium-mac" class="btn btn-primary" style="font-size:13px;padding:6px 16px">🔵 Chromium（推薦）</button>
+          <button onclick="switchBrowser('firefox','mac')" id="btn-firefox-mac" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🦊 Firefox</button>
+          <button onclick="switchBrowser('chrome','mac')" id="btn-chrome-mac" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🟡 Google Chrome</button>
+          <button onclick="switchBrowser('webkit','mac')" id="btn-webkit-mac" class="btn btn-secondary" style="font-size:13px;padding:6px 16px">🧭 Safari（WebKit）</button>
+        </div>
       </div>
 
       <!-- Chromium -->
@@ -709,11 +727,68 @@ macOS：curl -L "https://nodejs.org/dist/v22.12.0/node-v22.12.0-darwin-x64.tar.g
         </div>
       </div>
 
+      <!-- Mac Chrome Prompt -->
+      <div id="browser-chrome" style="display:none">
+        <div class="prompt-box">
+          <div class="prompt-label">🤖 Step 2 Prompt — MCP 設定（Google Chrome / macOS）</div>
+          <p id="p-mcp-chrome">請幫我完成 Playwright MCP 設定：<br><br>
+步驟 1：建立以下資料夾（若已存在則跳過）<br>
+- .bob/<br>
+- screenshots/<br>
+- output/<br>
+- browser-profile/<br><br>
+步驟 2：將以下內容寫入 .bob/mcp.json：<br>
+{<br>
+&nbsp;&nbsp;"mcpServers": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"playwright": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"command": "npx",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"args": ["@playwright/mcp@latest","--browser","chrome","--output-dir","./screenshots","--user-data-dir","./browser-profile","--headless"],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"alwaysAllow": ["browser_navigate","browser_snapshot","browser_take_screenshot","browser_click","browser_type","browser_scroll","browser_wait","browser_evaluate","browser_close","browser_go_back","browser_go_forward"]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}<br><br>
+步驟 3：確認 npx --version 可正常執行<br><br>
+步驟 4：回報設定完成，並提示我需要重新啟動 Bob 才能載入新 MCP 設定</p>
+          <div class="prompt-actions">
+            <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-mcp-chrome')">📋 複製 Prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mac WebKit Prompt -->
+      <div id="browser-webkit" style="display:none">
+        <div class="prompt-box">
+          <div class="prompt-label">🤖 Step 2 Prompt — MCP 設定（Safari WebKit / macOS）</div>
+          <p id="p-mcp-webkit">請幫我完成 Playwright MCP 設定：<br><br>
+步驟 1：建立以下資料夾（若已存在則跳過）<br>
+- .bob/<br>
+- screenshots/<br>
+- output/<br>
+- browser-profile/<br><br>
+步驟 2：將以下內容寫入 .bob/mcp.json：<br>
+{<br>
+&nbsp;&nbsp;"mcpServers": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"playwright": {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"command": "npx",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"args": ["@playwright/mcp@latest","--browser","webkit","--output-dir","./screenshots","--user-data-dir","./browser-profile","--headless"],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"alwaysAllow": ["browser_navigate","browser_snapshot","browser_take_screenshot","browser_click","browser_type","browser_scroll","browser_wait","browser_evaluate","browser_close","browser_go_back","browser_go_forward"]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;}<br>
+}<br><br>
+步驟 3：確認 npx --version 可正常執行<br><br>
+步驟 4：回報設定完成，並提示我需要重新啟動 Bob 才能載入新 MCP 設定</p>
+          <div class="prompt-actions">
+            <button class="btn btn-primary copy-btn" onclick="copyEl(this,'p-mcp-webkit')">📋 複製 Prompt</button>
+          </div>
+        </div>
+      </div>
+
       <div class="alert alert-info" style="margin-top:14px">
         <span class="alert-icon">💡</span>
         <div>
-          <strong>不知道選哪個？</strong> 選 <strong>Chromium</strong>——它是 Playwright 內建的瀏覽器，不需要你電腦上已安裝 Chrome，安裝時會自動下載。<br>
-          Edge 是 Windows 內建，不需要額外安裝。Firefox 需要先自行安裝。
+          <strong>不知道選哪個？選 Chromium</strong>——Playwright 內建，不需要另外安裝，Windows / Mac 都適用。<br>
+          🪟 <strong>Windows</strong>：Edge 是內建的，不需要安裝。<br>
+          🍎 <strong>macOS</strong>：Chrome 需要自行安裝；WebKit（Safari）是 Mac 內建，但部分網站相容性較差。
         </div>
       </div>
       <div class="alert alert-warn" style="margin-top:10px">
@@ -1682,13 +1757,29 @@ Check Fortinet, VMware, and Microsoft vulnerability advisories this month
 </div>
 
 <script>
-  function switchBrowser(type) {
-    ['chromium','firefox','edge'].forEach(b => {
-      document.getElementById('browser-' + b).style.display = b === type ? 'block' : 'none';
-      const btn = document.getElementById('btn-' + b);
-      btn.className = b === type ? 'btn btn-primary' : 'btn btn-secondary';
-      btn.style.fontSize = '13px';
-      btn.style.padding = '6px 16px';
+  function switchOS(os) {
+    ['windows','mac'].forEach(o => {
+      document.getElementById('os-' + o).style.display = o === os ? 'block' : 'none';
+      const btn = document.getElementById('btn-os-' + o);
+      btn.className = o === os ? 'btn btn-primary' : 'btn btn-secondary';
+      btn.style.fontSize = '12px'; btn.style.padding = '4px 14px';
+    });
+    switchBrowser('chromium', os);
+  }
+
+  function switchBrowser(type, os) {
+    const curOS = os || (document.getElementById('os-mac') && document.getElementById('os-mac').style.display === 'block' ? 'mac' : 'windows');
+    ['chromium','firefox','edge','chrome','webkit'].forEach(b => {
+      const el = document.getElementById('browser-' + b);
+      if (el) el.style.display = b === type ? 'block' : 'none';
+    });
+    const osBrowsers = curOS === 'mac' ? ['chromium','firefox','chrome','webkit'] : ['chromium','firefox','edge'];
+    osBrowsers.forEach(b => {
+      const btn = document.getElementById('btn-' + b + '-' + curOS);
+      if (btn) {
+        btn.className = b === type ? 'btn btn-primary' : 'btn btn-secondary';
+        btn.style.fontSize = '13px'; btn.style.padding = '6px 16px';
+      }
     });
   }
 
